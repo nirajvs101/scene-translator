@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=36bddd52" />
+    <link rel="stylesheet" href="style.css?v=e7482318" />
   </head>
   <body>
     <header class="top-bar">
@@ -233,7 +233,12 @@
           <p id="result-average" class="result-average"></p>
           <p id="result-best" class="result-best"></p>
           <p id="result-hint-note" class="hint-note" hidden></p>
-          <p class="star-rule">★★★★★ 90%+ with at most 1 hint · ★★★★ 75%+ · ★★★ 60%+ · ★★ 40%+ · ★ finished. Skipped lines count as 0%.</p>
+          <p id="star-rule" class="star-rule">★★★★★ 90%+ with at most 1 hint · ★★★★ 75%+ · ★★★ 60%+ · ★★ 40%+ · ★ finished. Skipped lines count as 0%.</p>
+          <ol id="practice-lines" class="practice-lines" aria-label="Each line, before and after" hidden></ol>
+          <div class="practice-actions">
+            <button type="button" id="practice-weak" class="primary" hidden></button>
+            <button type="button" id="back-to-scene" hidden>↩ Back to the whole scene</button>
+          </div>
         </div>
         <div class="stats">
           <div><b id="stat-checked"></b>checked</div>
@@ -280,7 +285,7 @@
     <script src="word-of-the-day.js?v=8802265b"></script>
     <script src="streak.js?v=9e073081"></script>
     <script src="celebrate.js?v=2b96e805"></script>
-    <script src="practice.js?v=d19bf04f"></script>
-    <script src="app.js?v=74a3c518"></script>
+    <script src="practice.js?v=013d8999"></script>
+    <script src="app.js?v=6813f347"></script>
   </body>
 </html>

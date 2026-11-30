@@ -977,21 +977,109 @@ function celebrateResultsIfEarned() {
   }
 }
 
+// --- Practicing weak lines ----------------------------------------------
+
+// A line is weak below this score; skipped lines count as 0%.
+const WEAK_LINE_SCORE = 0.75;
+
+function weakLineIndexes(run) {
+  return run.results.flatMap((result, index) => (result && result.score < WEAK_LINE_SCORE ? [index] : []));
+}
+
+// A practice round is a scene of its own: copies of the weak lines, each
+// remembering its score before, so its results can show before → after. A
+// fresh id keeps its answers and progress apart, and its stars are never
+// saved, so the whole scene's stars still mean a full run.
+function weakLinesScene(fromScene, run) {
+  const whole = fromScene.practiceOf || fromScene;
+  const indexes = weakLineIndexes(run);
+  const count = indexes.length;
+  return {
+    ...fromScene,
+    id: `${whole.id}:weak-lines:${Date.now()}`,
+    title: Object.fromEntries(Object.entries(whole.title).map(([code, title]) => [code, `${title} · weak lines`])),
+    description: `Practicing the ${count} ${count === 1 ? "line" : "lines"} you scored under 75%. The whole scene's stars stay as they were.`,
+    lines: indexes.map((index) => ({ ...fromScene.lines[index], scoreBefore: run.results[index].score })),
+    practiceOf: whole,
+  };
+}
+
+function practiceWeakLines() {
+  scene = weakLinesScene(scene, currentRun());
+  showScene();
+  document.querySelector(".practice").scrollIntoView({ behavior: prefersReducedMotion.matches ? "auto" : "smooth", block: "start" });
+}
+
+function backToWholeScene() {
+  scene = scene.practiceOf;
+  showScene();
+}
+
+const percent = (score) => `${Math.round(score * 100)}%`;
+
+// A practice round's result: how many lines are now 75%+, and each line's
+// score before and after, instead of stars.
+function renderPracticeResult(run) {
+  const total = scene.lines.length;
+  const nowGood = run.results.filter((result) => result.score >= WEAK_LINE_SCORE).length;
+  document.getElementById("result-average").textContent =
+    nowGood === total
+      ? `🎉 All ${total} ${total === 1 ? "line is" : "lines are"} now 75%+!`
+      : `${nowGood} of ${total} ${total === 1 ? "line is" : "lines are"} now 75%+`;
+  const list = document.getElementById("practice-lines");
+  list.replaceChildren();
+  scene.lines.forEach((line, index) => {
+    const after = run.results[index].score;
+    const item = document.createElement("li");
+    item.className = after > line.scoreBefore ? "better" : after < line.scoreBefore ? "worse" : "same";
+    const words = document.createElement("span");
+    words.className = "practice-line-text";
+    words.dir = "auto";
+    words.textContent = `${scene.speakers[line.speaker].name}: ${lineText(line, fromLanguage).main}`;
+    const change = document.createElement("strong");
+    change.className = "practice-change";
+    change.textContent = `${percent(line.scoreBefore)} → ${percent(after)}`;
+    item.append(words, change);
+    list.append(item);
+  });
+}
+
+function renderPracticeButtons(run) {
+  const weakCount = weakLineIndexes(run).length;
+  const practiceButton = document.getElementById("practice-weak");
+  practiceButton.hidden = weakCount === 0;
+  practiceButton.textContent = `🔁 Practice your weak lines (${weakCount})`;
+  practiceButton.title = "Go through just the lines you scored under 75%";
+  document.getElementById("back-to-scene").hidden = !scene.practiceOf;
+}
+
 function renderResults(run) {
   const total = scene.lines.length;
   const average = run.results.reduce((sum, result) => sum + result.score, 0) / total;
-  const hintsUsed = hintsUsedIn(run);
-  const stars = starsFor(average, hintsUsed);
-  renderStars(stars);
-  renderBestStars(run, stars);
-  renderCelebration(run, stars);
-  const hintNote = document.getElementById("result-hint-note");
-  const cappedByHints = stars < starsFor(average);
-  hintNote.hidden = !cappedByHints;
-  hintNote.textContent = cappedByHints
-    ? `You'd have 5 stars, but 5 stars allows at most ${MAX_HINTS_FOR_FIVE_STARS} hint and you used ${hintsUsed}.`
-    : "";
-  document.getElementById("result-average").textContent = `Average match ${Math.round(average * 100)}%`;
+  const isPractice = Boolean(scene.practiceOf);
+  for (const id of ["result-stars", "result-best", "star-rule"]) {
+    document.getElementById(id).hidden = isPractice;
+  }
+  document.getElementById("practice-lines").hidden = !isPractice;
+  renderPracticeButtons(run);
+  if (isPractice) {
+    document.getElementById("result-celebration").hidden = true;
+    document.getElementById("result-hint-note").hidden = true;
+    renderPracticeResult(run);
+  } else {
+    const hintsUsed = hintsUsedIn(run);
+    const stars = starsFor(average, hintsUsed);
+    renderStars(stars);
+    renderBestStars(run, stars);
+    renderCelebration(run, stars);
+    const hintNote = document.getElementById("result-hint-note");
+    const cappedByHints = stars < starsFor(average);
+    hintNote.hidden = !cappedByHints;
+    hintNote.textContent = cappedByHints
+      ? `You'd have 5 stars, but 5 stars allows at most ${MAX_HINTS_FOR_FIVE_STARS} hint and you used ${hintsUsed}.`
+      : "";
+    document.getElementById("result-average").textContent = `Average match ${Math.round(average * 100)}%`;
+  }
   document.getElementById("stat-checked").textContent = String(run.results.filter((result) => result.status === "checked").length);
   document.getElementById("stat-retried").textContent = String(run.results.filter((result) => result.checks > 1).length);
   document.getElementById("stat-skipped").textContent = String(run.results.filter((result) => result.status === "skipped").length);

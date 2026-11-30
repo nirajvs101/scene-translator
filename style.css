@@ -1413,6 +1413,59 @@ mark.missed {
   color: var(--muted);
 }
 
+/* A weak-lines round: each line's score before → after. */
+.practice-lines {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.practice-lines li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 6px 10px;
+  margin: 4px 0;
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+
+.practice-lines li.better {
+  background: var(--good-bg);
+}
+
+.practice-line-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.practice-change {
+  flex: none;
+  white-space: nowrap;
+}
+
+.practice-lines li.better .practice-change {
+  color: var(--good);
+}
+
+.practice-lines li.worse .practice-change {
+  color: var(--muted);
+}
+
+.practice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.practice-actions:not(:has(button:not([hidden]))) {
+  display: none;
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

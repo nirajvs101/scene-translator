@@ -442,6 +442,11 @@ function setLanguages(newFrom, newTo) {
   if (newFrom === newTo) {
     [newFrom, newTo] = [toLanguage, fromLanguage];
   }
+  // A weak-lines round's "before" scores belong to one language pair, so a
+  // new pair goes back to the whole scene.
+  if (scene && scene.practiceOf && (newFrom !== fromLanguage || newTo !== toLanguage)) {
+    scene = scene.practiceOf;
+  }
   fromLanguage = newFrom;
   toLanguage = newTo;
   fromPicker.setValue(fromLanguage);
@@ -959,6 +964,8 @@ document.getElementById("skip-all-yes").addEventListener("click", skipToResults)
 document.getElementById("skip-all-no").addEventListener("click", closeSkipAllConfirm);
 document.getElementById("play-again").addEventListener("click", resetRun);
 document.getElementById("pick-another").addEventListener("click", pickAnotherScene);
+document.getElementById("practice-weak").addEventListener("click", practiceWeakLines);
+document.getElementById("back-to-scene").addEventListener("click", backToWholeScene);
 document.getElementById("scene-search").addEventListener("input", renderScenePicker);
 document.getElementById("play-scene").addEventListener("click", () => {
   if (scene.video) {
