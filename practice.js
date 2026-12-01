@@ -485,7 +485,7 @@ function renderClipControls(line, index, run) {
   const cue = document.createElement("p");
   cue.className = "clip-cue";
   cue.setAttribute("aria-live", "polite");
-  box.append(buttons, cue);
+  box.append(buttons, renderClipSpeeds(line), cue);
 
   if (run.revealed[index] || isFinished(run.results[index])) {
     box.append(renderClipOriginal(line));
@@ -499,6 +499,39 @@ function renderClipControls(line, index, run) {
     buttons.append(show);
   }
   return box;
+}
+
+// Speed choices for hearing a clip line more slowly: picking one replays
+// the line at that speed, and it stays picked for the next lines.
+function renderClipSpeeds(line) {
+  const group = document.createElement("div");
+  group.className = "clip-speeds";
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Playback speed");
+  const label = document.createElement("span");
+  label.className = "clip-speeds-label";
+  label.textContent = "🐢 Speed";
+  // The buttons stay together; on a narrow screen only the label moves up.
+  const choices = document.createElement("span");
+  choices.className = "clip-speed-choices";
+  group.append(label, choices);
+  for (const rate of CLIP_SPEEDS) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "clip-speed";
+    button.textContent = `${rate}×`;
+    button.setAttribute("aria-pressed", String(rate === clipPlaybackRate));
+    button.title = rate === 1 ? "Normal speed" : `Play at ${rate}× speed`;
+    button.addEventListener("click", () => {
+      clipPlaybackRate = rate;
+      for (const other of group.querySelectorAll(".clip-speed")) {
+        other.setAttribute("aria-pressed", String(other === button));
+      }
+      playClipLine(line, { withLeadIn: false });
+    });
+    choices.append(button);
+  }
+  return group;
 }
 
 function renderProgress(run) {

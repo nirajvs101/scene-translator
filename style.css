@@ -1093,6 +1093,40 @@ button.prompt-button.primary {
   gap: 8px;
 }
 
+/* Speed choices on a clip card: a small connected bar, the picked one filled. */
+.clip-speeds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 0.9rem;
+}
+
+.clip-speed-choices {
+  display: flex;
+  gap: 4px;
+}
+
+.clip-speeds-label {
+  margin-right: 2px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.clip-speed {
+  flex: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.clip-speed[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent-edge);
+  color: #fff;
+}
+
 .clip-cue {
   margin: 0;
   font-size: 0.95rem;

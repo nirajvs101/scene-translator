@@ -7,6 +7,10 @@ const MAX_CLIP_SECONDS = 300;
 const CLIP_IMPORT_WAIT_MS = 240000;
 // A moment of extra video around each chunk, so no word is cut off.
 const CLIP_PADDING_SECONDS = 0.4;
+// Speeds a learner can pick to hear a clip line more slowly. Clips play at
+// normal speed until one is picked, and the choice holds until the page closes.
+const CLIP_SPEEDS = [0.5, 0.75, 1];
+let clipPlaybackRate = 1;
 
 // The 11-character video ID from any common kind of YouTube link, or null.
 function parseYouTubeLink(text) {
@@ -444,8 +448,8 @@ function isClipPlaying() {
 // Plays the video from `from` to `to` (seconds), calling onTurn once it
 // reaches `turnAt` (where the line to translate starts) and onDone with
 // "done" or "stopped" at the end. `padding` is the extra video around it,
-// so no word is cut off. Uses the reading speed from Listening settings.
-// Resolves once playback has ended either way.
+// so no word is cut off. Plays at the speed picked on the card (normal
+// until one is picked). Resolves once playback has ended either way.
 async function playClipSegment({ from, to, turnAt = from, padding = CLIP_PADDING_SECONDS, onTurn = () => {}, onDone = () => {} }) {
   stopClipPlayback();
   const player = clipVideo.readyPromise && (await clipVideo.readyPromise);
@@ -464,7 +468,7 @@ async function playClipSegment({ from, to, turnAt = from, padding = CLIP_PADDING
     clipVideo.playback = { stop: () => finish("stopped") };
     const start = Math.max(0, from - padding);
     const stopAt = to + padding;
-    player.setPlaybackRate(speechRate);
+    player.setPlaybackRate(clipPlaybackRate);
     player.seekTo(start, true);
     player.playVideo();
     if (turnAt <= from) {
