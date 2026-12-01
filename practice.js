@@ -14,6 +14,9 @@ const MAX_CHECKS = 2;
 // Shown when an answer talks to the grader instead of translating; the same
 // words as the grader server's (grader-worker/worker.js).
 const GRADER_NOTE_FEEDBACK = "Your answer had a message for the grader, so it gets 0. Type only your translation.";
+// An answer this close to the original line, and closer to it than to any
+// translation, wasn't translated.
+const UNTRANSLATED_SCORE = 0.7;
 const WEAK_LINES_SHOWN = 3;
 
 // Progress per scene and language pair, like the answers, so switching
@@ -72,12 +75,32 @@ function cheerFor(score) {
   return CHEERS.find(([minimum]) => score >= minimum)[1];
 }
 
-// Compares an answer with the line's references, in the script the learner
+// The answers the app may recommend (hints, "One way to say it"): every
+// accepted answer except word-for-word ones, with the romanized forms kept at
+// the same positions as the native ones.
+function recommendedForms(line, language) {
+  const { altScript } = LANGUAGES[language];
+  const natural = naturalAnswers(line, language);
+  const keep = line.text[language].map((form) => natural.includes(form));
+  const romanized = altScript && line.text[altScript] ? line.text[altScript].filter((_, index) => keep[index] !== false) : null;
+  return { native: natural, romanized: romanized && romanized.length > 0 ? romanized : null };
+}
+
+// Whether the answer is one the app recommends, written exactly (capitals,
+// punctuation, and accents aside), so it always earns 100%.
+function isRecommendedAnswer(answer, line, language) {
+  const { byCharacter } = LANGUAGES[language];
+  const { native, romanized } = recommendedForms(line, language);
+  return scoreTranslation(answer, native, byCharacter, language) === 1 || (romanized !== null && scoreTranslation(answer, romanized) === 1);
+}
+
+// Compares an answer with the recommended answers, in the script the learner
 // wrote in (for example Manglish instead of Malayalam script).
 function compareLine(attempt, line, language) {
-  const { altScript, byCharacter } = LANGUAGES[language];
-  const native = compareWithReference(attempt, line.text[language], byCharacter, language);
-  const romanized = altScript && line.text[altScript] ? compareWithReference(attempt, line.text[altScript]) : null;
+  const { byCharacter } = LANGUAGES[language];
+  const forms = recommendedForms(line, language);
+  const native = compareWithReference(attempt, forms.native, byCharacter, language);
+  const romanized = forms.romanized ? compareWithReference(attempt, forms.romanized) : null;
   return { native, romanized, closest: romanized && romanized.score > native.score ? romanized : native };
 }
 
@@ -114,8 +137,9 @@ function renderReference(line, attempt, { underline = true } = {}) {
   const closest = compared.closest === compared.native ? native : romanized;
   // The two scripts list the same sentences in the same order, so the
   // matching form of the closest sentence is at the same position.
-  const nativeForms = line.text[toLanguage];
-  const romanizedForms = romanized ? line.text[LANGUAGES[toLanguage].altScript] : [];
+  const forms = recommendedForms(line, toLanguage);
+  const nativeForms = forms.native;
+  const romanizedForms = romanized ? forms.romanized : [];
   if (closest === native) {
     appendPieces(reference, native.pieces);
     if (romanized) {
@@ -137,9 +161,8 @@ function renderReference(line, attempt, { underline = true } = {}) {
 // The hint is built from an answer that can earn 100%: the one closest to
 // what's typed so far, or the first one before anything is typed.
 function hintText(line, attempt, level) {
-  const { altScript, byCharacter } = LANGUAGES[toLanguage];
-  const nativeForms = naturalAnswers(line, toLanguage);
-  const romanizedForms = altScript && line.text[altScript] ? line.text[altScript] : null;
+  const { byCharacter } = LANGUAGES[toLanguage];
+  const { native: nativeForms, romanized: romanizedForms } = recommendedForms(line, toLanguage);
   const typed = attempt.trim() !== "";
   const closestNative = typed ? compareWithReference(attempt, nativeForms, byCharacter, toLanguage).reference : nativeForms[0];
   const nativeHint = hintFor(closestNative, level, byCharacter);
@@ -370,7 +393,7 @@ function renderCurrentCard(line, index, run) {
     if (hintsShown < HINT_LEVELS) {
       actions.append(hintButton());
     }
-    if (!result.graderNote) {
+    if (canMarkAsSame(result)) {
       actions.append(actionButton(SELF_MARK_LABEL, markAsMeaningTheSame, { id: "self-mark-button" }));
     }
   } else {
@@ -412,7 +435,7 @@ function renderCurrentCard(line, index, run) {
       }
     }
     actions.append(actionButton(isLastLine ? "See results →" : "Next line →", goToNextLine, { primary: true, id: "next-button" }));
-    if (result.status === "checked" && !result.selfMarked && !result.graderNote && result.score < GREAT_SCORE) {
+    if (result.status === "checked" && !result.selfMarked && canMarkAsSame(result) && result.score < GREAT_SCORE) {
       actions.append(actionButton(SELF_MARK_LABEL, markAsMeaningTheSame, { id: "self-mark-button" }));
     }
   }
@@ -635,12 +658,27 @@ async function checkCurrentLine(input, status) {
   const answer = input.value.trim();
   let score = scoreLine(answer, line, toLanguage);
   let grading = { gradedBy: "words" };
-  const graderNote = isMessageToGrader(answer, Object.values(line.text).flat());
-  if (graderNote) {
+  const sourceScore = scoreLine(answer, line, fromLanguage);
+  const untranslated = sourceScore >= UNTRANSLATED_SCORE && sourceScore > score;
+  const graderNote = !untranslated && isMessageToGrader(answer, Object.values(line.text).flat());
+  // A recommended answer (from a hint or "One way to say it") always earns
+  // 100%, so the AI isn't asked and can't nitpick it.
+  const recommended = !graderNote && !untranslated && isRecommendedAnswer(answer, line, toLanguage);
+  if (untranslated) {
+    score = 0;
+    grading = {
+      gradedBy: "words",
+      untranslated: true,
+      aiFeedback: `That's still in ${languageName(fromLanguage)}. Try translating it into ${languageName(toLanguage)}.`,
+    };
+  } else if (graderNote) {
     score = 0;
     grading = { gradedBy: "words", graderNote: true, aiFeedback: GRADER_NOTE_FEEDBACK };
+  } else if (recommended) {
+    score = 1;
   }
-  const request = !graderNote && aiGradingAvailable() ? gradeRequestFor(line, answer, fromLanguage, toLanguage) : null;
+  const request =
+    !graderNote && !untranslated && !recommended && aiGradingAvailable() ? gradeRequestFor(line, answer, fromLanguage, toLanguage) : null;
   if (request) {
     gradingInProgress = true;
     showCheckingState();
@@ -669,9 +707,10 @@ async function checkCurrentLine(input, status) {
     }
   }
   // A check the AI couldn't grade doesn't count, so a busy moment never
-  // locks in a word-matching score that misses a good rewording.
+  // locks in a word-matching score that misses a good rewording; nor does
+  // an untranslated answer, which isn't an attempt.
   const previousChecks = run.results[index] ? run.results[index].checks : 0;
-  const checks = grading.aiUnavailable ? previousChecks : previousChecks + 1;
+  const checks = grading.aiUnavailable || grading.untranslated ? previousChecks : previousChecks + 1;
   const done = score >= GREAT_SCORE || checks >= MAX_CHECKS;
   run.results[index] = { status: done ? "checked" : "trying", score, checks, ...grading };
   refreshCurrentCard({ focus: done ? "next" : "answer" });
@@ -690,6 +729,12 @@ function finishCurrentLine(status) {
       ? { status, score: 0, checks: previous ? previous.checks : 0 }
       : { ...previous, status };
   refreshCurrentCard({ focus: "next" });
+}
+
+// A grader note or an untranslated line got 0 for not translating, so it
+// can't be marked as meaning the same.
+function canMarkAsSame(result) {
+  return !result.graderNote && !result.untranslated;
 }
 
 // The scoring only compares words, so it can't know that "a latte" means

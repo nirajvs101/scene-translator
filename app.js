@@ -30,8 +30,8 @@ function languageName(language) {
 
 // The line's main text, plus its romanized form for languages that have one.
 function lineText(line, language) {
-  const altScript = LANGUAGES[language].altScript;
-  return { main: naturalAnswers(line, language)[0], alt: altScript && line.text[altScript] ? line.text[altScript][0] : null };
+  const { native, romanized } = recommendedForms(line, language);
+  return { main: native[0], alt: romanized ? romanized[0] : null };
 }
 
 function referenceText(line, language) {
