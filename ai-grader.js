@@ -48,8 +48,19 @@ function gradeRequestFor(line, answer, fromLanguage, toLanguage) {
   };
 }
 
-// One model's grade as { score: 0–1, feedback, graderNote }, or null if it
-// failed. `graderNote` says the answer talked to the grader, so it got 0.
+// The grader server turns away an address that sends too many requests in
+// a minute with this reply (429 { rateLimited: true }).
+async function isRateLimited(response) {
+  if (response.status !== 429) {
+    return false;
+  }
+  const body = await response.clone().json().catch(() => ({}));
+  return body.rateLimited === true;
+}
+
+// One model's grade as { score: 0–1, feedback, graderNote }, { rateLimited:
+// true } if the server said to slow down, or null if it failed. `graderNote`
+// says the answer talked to the grader, so it got 0.
 async function askGrader(request, model, signal) {
   try {
     const response = await fetch(aiGraderSettings.url, {
@@ -58,6 +69,9 @@ async function askGrader(request, model, signal) {
       body: JSON.stringify({ ...request, model }),
       signal,
     });
+    if (await isRateLimited(response)) {
+      return { rateLimited: true };
+    }
     if (!response.ok) {
       return null;
     }
@@ -77,7 +91,8 @@ async function askGrader(request, model, signal) {
 const RETRY_IF_LEFT_MS = 2000;
 const RETRY_PAUSE_MS = 500;
 
-// The best grade available within the wait, or null.
+// The best grade available within the wait, { rateLimited: true } if the
+// server said to slow down, or null.
 async function gradeWithAi(request) {
   const controller = new AbortController();
   const deadline = Date.now() + aiGraderSettings.waitMs;
@@ -88,6 +103,10 @@ async function gradeWithAi(request) {
   let grade = strongGrade || null;
   if (!grade) {
     grade = (await Promise.race([fast, wait(timeLeft())])) || null;
+  }
+  if (grade?.rateLimited) {
+    controller.abort();
+    return grade;
   }
   if (!grade && timeLeft() >= RETRY_IF_LEFT_MS) {
     await wait(RETRY_PAUSE_MS);

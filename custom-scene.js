@@ -73,10 +73,12 @@ function parseReplyJson(reply) {
 // Turns an AI's reply into a scene, or throws an error whose message can be
 // shown to the learner. Its languages come from the reply, in the order given.
 function parseSceneReply(reply) {
-  const { title, lines } = parseReplyJson(reply);
-  if (!Array.isArray(lines) || lines.length === 0 || lines.length > MAX_CUSTOM_LINES) {
+  const { title, lines: allLines } = parseReplyJson(reply);
+  if (!Array.isArray(allLines) || allLines.length === 0) {
     throw new Error(NOT_A_SCENE_MESSAGE);
   }
+  // A longer scene keeps its first MAX_CUSTOM_LINES lines.
+  const lines = allLines.slice(0, MAX_CUSTOM_LINES);
   const languages = Object.keys(Object(lines[0]))
     .filter((key) => Object.hasOwn(LANGUAGES, key))
     .slice(0, 2);
@@ -124,8 +126,59 @@ function parseSceneReply(reply) {
   };
 }
 
+// Saved scenes are checked field by field, so one damaged by hand-editing
+// the browser's saved data (or by a bug) is left out instead of crashing the
+// page when it's opened.
+const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+const isText = (value) => typeof value === "string" && value.trim() !== "";
+const isTextList = (value) => Array.isArray(value) && value.length > 0 && value.every(isText);
+const isTime = (value) => Number.isFinite(value) && value >= 0;
+const SPEAKER_COLOR = /^#[0-9a-f]{6}$/i;
+const YOUTUBE_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+
+function isUsableSpeaker(speaker) {
+  return isObject(speaker) && isText(speaker.name) && SPEAKER_COLOR.test(speaker.color);
+}
+
+function isUsableVideo(video) {
+  return (
+    isObject(video) &&
+    YOUTUBE_VIDEO_ID.test(video.id) &&
+    isTime(video.start) &&
+    isTime(video.end) &&
+    video.end > video.start &&
+    (video.padding === undefined || isTime(video.padding))
+  );
+}
+
+function isUsableLine(line, scene) {
+  if (!isObject(line) || !Object.hasOwn(scene.speakers, line.speaker) || !isObject(line.text)) {
+    return false;
+  }
+  const hasEveryLanguage = scene.languages.every((code) => isTextList(line.text[code]));
+  const hasTimes = scene.video === undefined || (isTime(line.start) && isTime(line.end) && isTime(line.playFrom));
+  return hasEveryLanguage && hasTimes;
+}
+
 function isUsableScene(scene) {
-  return Boolean(scene) && typeof scene.id === "string" && Array.isArray(scene.languages) && Array.isArray(scene.lines) && Boolean(scene.speakers) && Boolean(scene.title);
+  return (
+    isObject(scene) &&
+    isText(scene.id) &&
+    Array.isArray(scene.languages) &&
+    scene.languages.length >= 2 &&
+    scene.languages.every((code) => Object.hasOwn(LANGUAGES, code)) &&
+    isObject(scene.title) &&
+    isText(scene.title.en) &&
+    typeof scene.description === "string" &&
+    Array.isArray(scene.keywords) &&
+    scene.keywords.every((keyword) => typeof keyword === "string") &&
+    isObject(scene.speakers) &&
+    Object.values(scene.speakers).every(isUsableSpeaker) &&
+    (scene.video === undefined || isUsableVideo(scene.video)) &&
+    Array.isArray(scene.lines) &&
+    scene.lines.length > 0 &&
+    scene.lines.every((line) => isUsableLine(line, scene))
+  );
 }
 
 function loadCustomScenes() {

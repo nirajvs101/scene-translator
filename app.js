@@ -763,6 +763,39 @@ function setGeminiRouteShown(isShown) {
 // Asks the server to watch the clip, retrying for about 3 minutes while
 // Google is busy; from the first busy answer the Gemini chat route is offered
 // too. Nothing is saved until the learner confirms the preview.
+// A notice that pops up at the bottom of the screen when the grader server
+// says to slow down, and hides itself after a few seconds.
+const SLOW_DOWN_NOTICE_MS = 8000;
+let slowDownTimer = null;
+
+function showSlowDownNotice(text) {
+  let notice = document.getElementById("slow-down-notice");
+  if (!notice) {
+    notice = document.createElement("div");
+    notice.id = "slow-down-notice";
+    notice.className = "slow-down-notice";
+    notice.setAttribute("role", "alert");
+    const message = document.createElement("span");
+    message.className = "slow-down-text";
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "slow-down-close";
+    close.setAttribute("aria-label", "Close");
+    close.textContent = "×";
+    close.addEventListener("click", () => {
+      notice.hidden = true;
+    });
+    notice.append("🐢 ", message, close);
+    document.body.append(notice);
+  }
+  notice.querySelector(".slow-down-text").textContent = text;
+  notice.hidden = false;
+  clearTimeout(slowDownTimer);
+  slowDownTimer = setTimeout(() => {
+    notice.hidden = true;
+  }, SLOW_DOWN_NOTICE_MS);
+}
+
 async function startClipImport() {
   const run = ++clipImportRun;
   const isCurrent = () => run === clipImportRun;
@@ -807,7 +840,10 @@ async function startClipImport() {
     if (!isCurrent()) {
       return;
     }
-    if (isBusyError(error)) {
+    if (error.rateLimited) {
+      message.textContent = error.message;
+      showSlowDownNotice(error.message);
+    } else if (isBusyError(error)) {
       message.textContent = "Google's AI is still too busy to watch the clip. Do it with Gemini below instead, or try again in a few minutes.";
       setGeminiRouteShown(true);
     } else {

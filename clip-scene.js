@@ -3,6 +3,9 @@
 // turns those into a scene, and plays one chunk at a time in the video.
 
 const MAX_CLIP_SECONDS = 300;
+// A clip keeps at most this many chunks, the same as the grader server keeps,
+// so a pasted Gemini reply can't make a scene of thousands of lines.
+const MAX_CLIP_CHUNKS = 150;
 // Gemini watches the clip before answering, which can take a minute or two.
 const CLIP_IMPORT_WAIT_MS = 240000;
 // A moment of extra video around each chunk, so no word is cut off.
@@ -83,6 +86,7 @@ function clipImportRequest(linkText, startText, endText, sourceLanguage, targetL
 // waits: about 3 minutes of trying in all. The Gemini chat route is offered
 // from the first busy answer, so nobody has to wait it out.
 const CLIP_BUSY_RETRY_SECONDS = [10, 20, 30, 40];
+const SLOW_DOWN_IMPORT_MESSAGE = "Slow down a little! That's a lot of imports in one minute. Try again in a bit.";
 
 function isBusyError(error) {
   return error.message.startsWith("Google's AI is too busy");
@@ -92,12 +96,13 @@ function isBusyError(error) {
 // called before each wait so the learner knows it's still trying, and once
 // `isCancelled()` says so it stops asking.
 async function importClipWithRetries(request, onWait = () => {}, isCancelled = () => false) {
-  for (const seconds of [...CLIP_BUSY_RETRY_SECONDS, null]) {
+  for (const [attempt, seconds] of [...CLIP_BUSY_RETRY_SECONDS, null].entries()) {
     if (isCancelled()) {
       throw new Error("The import was stopped.");
     }
     try {
-      return await importClipFromServer(request);
+      // Retries are marked so the server counts them apart from new imports.
+      return await importClipFromServer(attempt === 0 ? request : { ...request, retry: true });
     } catch (error) {
       if (!isBusyError(error) || seconds === null) {
         throw error;
@@ -126,6 +131,11 @@ async function importClipFromServer(request) {
     throw new Error("Couldn't reach the server that watches clips. Check your connection and try again.");
   } finally {
     clearTimeout(timer);
+  }
+  if (await isRateLimited(response)) {
+    const error = new Error(SLOW_DOWN_IMPORT_MESSAGE);
+    error.rateLimited = true;
+    throw error;
   }
   const body = await response.json().catch(() => ({}));
   if (!response.ok || !Array.isArray(body.chunks)) {
@@ -204,8 +214,8 @@ function chatTimesToVideoTimes(times, { start, end }) {
   return fromClipStart ? times.map((time) => time + start) : times;
 }
 
-// Keeps the chunks that make sense for the chosen part, in order, the same
-// way the server cleans its own answer.
+// Keeps the chunks that make sense for the chosen part, in order, at most
+// MAX_CLIP_CHUNKS, the same way the server cleans its own answer.
 function cleanClipChunks(chunks, start, end) {
   const text = (value) => (typeof value === "string" ? value.trim().slice(0, AI_MAX_TEXT_LENGTH) : "");
   const times = chatTimesToVideoTimes(
@@ -233,7 +243,8 @@ function cleanClipChunks(chunks, start, end) {
         chunk.original !== "" &&
         chunk.translation !== "",
     )
-    .sort((first, second) => first.start - second.start);
+    .sort((first, second) => first.start - second.start)
+    .slice(0, MAX_CLIP_CHUNKS);
 }
 
 // Turns a pasted Gemini reply into { title, chunks }, or throws an error to

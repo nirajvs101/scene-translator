@@ -17,6 +17,7 @@ const GRADER_NOTE_FEEDBACK = "Your answer had a message for the grader, so it ge
 // An answer this close to the original line, and closer to it than to any
 // translation, wasn't translated.
 const UNTRANSLATED_SCORE = 0.7;
+const SLOW_DOWN_CHECK_MESSAGE = "Slow down a little! That's a lot of checks in one minute. Try again in a bit.";
 const WEAK_LINES_SHOWN = 3;
 
 // Progress per scene and language pair, like the answers, so switching
@@ -688,6 +689,13 @@ async function checkCurrentLine(input, status) {
     // Skip to results, or another scene).
     const card = currentCard();
     if (currentRun() !== run || run.index !== index || !card || card.dataset.lineIndex !== String(index)) {
+      return;
+    }
+    // Too many checks this minute: nothing is graded, and the card goes back
+    // to how it was so the learner can check again in a bit.
+    if (grade?.rateLimited) {
+      refreshCurrentCard({ focus: "answer" });
+      showSlowDownNotice(SLOW_DOWN_CHECK_MESSAGE);
       return;
     }
     if (grade) {
