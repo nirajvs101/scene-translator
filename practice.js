@@ -131,20 +131,20 @@ function renderReference(line, attempt, { underline = true } = {}) {
 // A hint toward the answer, built from the accepted translation closest to
 // what's typed so far (or the first one if nothing is), in both scripts for
 // languages with a romanized form.
+// The hint is built from an answer that can earn 100%: the one closest to
+// what's typed so far, or the first one before anything is typed.
 function hintText(line, attempt, level) {
   const { altScript, byCharacter } = LANGUAGES[toLanguage];
-  const nativeForms = line.text[toLanguage];
+  const nativeForms = naturalAnswers(line, toLanguage);
   const romanizedForms = altScript && line.text[altScript] ? line.text[altScript] : null;
-  let position = 0;
-  if (attempt.trim() !== "") {
-    const { native, romanized, closest } = compareLine(attempt, line, toLanguage);
-    position = closest === native ? nativeForms.indexOf(native.reference) : romanizedForms.indexOf(romanized.reference);
-  }
-  const nativeHint = hintFor(nativeForms[position] || nativeForms[0], level, byCharacter);
+  const typed = attempt.trim() !== "";
+  const closestNative = typed ? compareWithReference(attempt, nativeForms, byCharacter, toLanguage).reference : nativeForms[0];
+  const nativeHint = hintFor(closestNative, level, byCharacter);
   if (!romanizedForms) {
     return nativeHint;
   }
-  return `${nativeHint} (${hintFor(romanizedForms[position] || romanizedForms[0], level)})`;
+  const closestRomanized = typed ? compareWithReference(attempt, romanizedForms).reference : romanizedForms[0];
+  return `${nativeHint} (${hintFor(closestRomanized, level)})`;
 }
 
 function showHint() {

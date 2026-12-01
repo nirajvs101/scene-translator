@@ -35,7 +35,7 @@ const DIRECTIONS_SCENE = {
     gu: "રસ્તો પૂછવો",
   },
   description:
-    "Ana is lost and asks Tomás the way to the art museum. Practices directions, the past and present perfect, the future, \"should\", and \"if\" sentences.",
+    "{ana} is lost and asks {tomas} the way to the art museum. Practices directions, the past and present perfect, the future, \"should\", and \"if\" sentences.",
   keywords: ["informal", "travel", "city", "street", "directions", "tourist", "grammar"],
   speakers: {
     ana: { name: "Ana", color: "#c2255c" },

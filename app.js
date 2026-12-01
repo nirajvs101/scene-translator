@@ -31,7 +31,7 @@ function languageName(language) {
 // The line's main text, plus its romanized form for languages that have one.
 function lineText(line, language) {
   const altScript = LANGUAGES[language].altScript;
-  return { main: line.text[language][0], alt: altScript && line.text[altScript] ? line.text[altScript][0] : null };
+  return { main: naturalAnswers(line, language)[0], alt: altScript && line.text[altScript] ? line.text[altScript][0] : null };
 }
 
 function referenceText(line, language) {
@@ -428,6 +428,14 @@ const toPicker = createLanguagePicker(document.getElementById("to-picker"), "To"
   setLanguages(fromLanguage, code),
 );
 
+// A scene with its characters named for the From language. For a few minutes
+// after a publish a browser can pair this new app.js with its saved older
+// page, which doesn't load character-names.js yet; then names just stay as
+// they were instead of the app failing to start.
+function namedForFromLanguage(someScene) {
+  return typeof sceneWithNames === "function" ? sceneWithNames(someScene, fromLanguage) : someScene;
+}
+
 // Built-in scenes have every language; custom scenes only list their two. A
 // clip's audio is in its first language, so it only works in that direction.
 function sceneHasLanguages(candidate, ...languages) {
@@ -452,6 +460,8 @@ function setLanguages(newFrom, newTo) {
   fromPicker.setValue(fromLanguage);
   toPicker.setValue(toLanguage);
   showWordOfTheDay(fromLanguage, toLanguage);
+  // Scene descriptions name the characters for the From language.
+  renderScenePicker();
   let notice = "";
   if (!sceneHasLanguages(scene, fromLanguage, toLanguage)) {
     const [first, second] = scene.languages.map(languageName);
@@ -465,6 +475,8 @@ function setLanguages(newFrom, newTo) {
 
 // Draws the current scene, picking up where you left off in it.
 function showScene(notice = "") {
+  // Built-in characters get names that fit the language they're speaking.
+  scene = namedForFromLanguage(scene);
   document.getElementById("scene-notice").textContent = notice;
   document.getElementById("scene-title").textContent = scene.title[fromLanguage] || scene.title.en;
   document.getElementById("scene-description").textContent = scene.description;
@@ -503,7 +515,8 @@ function sceneLengthLabel(option) {
 function renderScenePicker() {
   const picker = document.getElementById("scene-picker");
   const query = document.getElementById("scene-search").value;
-  const matches = searchScenes(SCENES, query);
+  // Named for the current language, so descriptions show and search real names.
+  const matches = searchScenes(SCENES.map(namedForFromLanguage), query);
   picker.replaceChildren();
   document.getElementById("scene-search-message").textContent =
     matches.length === 0 ? `No scenes match "${query.trim()}". Try another word.` : "";

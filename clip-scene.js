@@ -162,7 +162,7 @@ Listen to the audio and split ALL the dialogue between ${from} and ${to} into ch
 
 For each chunk give:
 - "speaker": a short label for who is talking, the same label every time for the same person: their name if it is said in the scene, otherwise a short description such as "Waiter" or "Man in grey shirt"
-- "start" and "end": when the chunk's speech starts and ends, in seconds from the beginning of the FULL video (so between ${start} and ${end}), to one decimal place. Be as precise as you can: these times play exactly that chunk.
+- "start" and "end": when the chunk's speech starts and ends, as the video's own time (minutes:seconds, as YouTube shows it, so between ${from} and ${to}), with one decimal: for example "${formatClipTime(start + 7)}.5". Write them exactly like that, as text; don't convert them to seconds. Be as precise as you can: these times play exactly that chunk.
 - "original": exactly what is said, in ${sourceLanguage}'s own script (words said in another language, such as English, as they are said)
 ${romanizedNote}
 - "translation": a natural ${targetLanguage} translation a learner could be graded against
@@ -170,20 +170,49 @@ ${romanizedNote}
 - "practice": false when there is nothing worth translating: a filler or reply of one or two words such as "okay", "yes", "no", "hmm", a name called out, or a line already spoken in ${targetLanguage}; otherwise true
 
 Reply with only this JSON in a code block:
-{"title":"Short English title","chunks":[{"speaker":"...","start":0.0,"end":0.0,"original":"...","romanized":"...","translation":"...","alternatives":["..."],"practice":true}]}`;
+{"title":"Short English title","chunks":[{"speaker":"...","start":"M:SS.s","end":"M:SS.s","original":"...","romanized":"...","translation":"...","alternatives":["..."],"practice":true}]}`;
 }
 
 const NOT_A_CLIP_REPLY = "That doesn't look like Gemini's reply. Copy its whole answer (the part with \"chunks\") and paste it here again.";
+
+// Seconds from a time Gemini wrote: "11:09.5", "1:02:03", or plain seconds.
+// Asked for numbers of seconds, Gemini wrote 1 minute 13 seconds as 1.13, so
+// it writes times as text and the arithmetic happens here.
+function parseTimestamp(value) {
+  if (typeof value === "number") {
+    return value;
+  }
+  const text = String(value ?? "").trim();
+  const clock = text.match(/^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$/);
+  if (clock) {
+    const [, hours = 0, minutes, seconds] = clock;
+    return Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds);
+  }
+  return /^\d+(?:\.\d+)?$/.test(text) ? Number(text) : NaN;
+}
+
+// The chat is asked for the video's own times; if every time is earlier than
+// the clip and fits within its length, it measured from the clip's start
+// instead, so the start is added.
+function chatTimesToVideoTimes(times, { start, end }) {
+  const fromClipStart =
+    start > 0 && times.every((time) => !Number.isFinite(time) || (time <= end - start + 2 && time < start - 2));
+  return fromClipStart ? times.map((time) => time + start) : times;
+}
 
 // Keeps the chunks that make sense for the chosen part, in order, the same
 // way the server cleans its own answer.
 function cleanClipChunks(chunks, start, end) {
   const text = (value) => (typeof value === "string" ? value.trim().slice(0, AI_MAX_TEXT_LENGTH) : "");
+  const times = chatTimesToVideoTimes(
+    chunks.flatMap((chunk) => [parseTimestamp(chunk?.start), parseTimestamp(chunk?.end)]),
+    { start, end },
+  );
   return chunks
-    .map((chunk) => ({
+    .map((chunk, index) => ({
       speaker: text(chunk?.speaker).slice(0, 40) || "Speaker",
-      start: Number(chunk?.start),
-      end: Number(chunk?.end),
+      start: times[2 * index],
+      end: times[2 * index + 1],
       original: text(chunk?.original),
       romanized: text(chunk?.romanized),
       translation: text(chunk?.translation),

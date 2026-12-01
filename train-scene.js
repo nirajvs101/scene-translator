@@ -35,7 +35,7 @@ const TRAIN_SCENE = {
     gu: "ટ્રેનની ટિકિટ ખરીદવી",
   },
   description:
-    "Diego and Lucía buy train tickets to Seville. Practices polite requests, times and prices, past and future tenses, comparisons, and \"would\".",
+    "{diego} and {lucia} buy train tickets to Seville. Practices polite requests, times and prices, past and future tenses, comparisons, and \"would\".",
   keywords: ["formal", "polite", "travel", "station", "tickets", "transport", "numbers", "time", "grammar"],
   speakers: {
     agent: { name: "Ticket agent", color: "#5f3dc4" },

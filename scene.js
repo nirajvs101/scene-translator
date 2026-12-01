@@ -136,7 +136,7 @@ const CAFE_SCENE = {
       // Correct but word-for-word: in a café, people say "a latte".
       literal: { en: ["For me, a coffee with milk, please.", "A coffee with milk for me, please.", "I'd like a coffee with milk, please."] },
       text: {
-        en: ["For me, a coffee with milk, please.", "I'll have a latte, please.", "For me, a latte, please.", "A coffee with milk for me, please.", "I'd like a coffee with milk, please."],
+        en: ["For me, a latte, please.", "I'll have a latte, please.", "For me, a coffee with milk, please.", "A coffee with milk for me, please.", "I'd like a coffee with milk, please."],
         es: ["Para mí, un café con leche, por favor.", "Yo quiero un café con leche, por favor.", "Un café con leche para mí, por favor."],
         fr: ["Pour moi, un café au lait, s'il vous plaît.", "Pour moi, un café crème, s'il vous plaît."],
         de: ["Für mich einen Milchkaffee, bitte.", "Ich hätte gern einen Kaffee mit Milch, bitte."],
@@ -588,6 +588,15 @@ const CAFE_SCENE = {
 
 // Scores an answer against a line in either the language's own script or its
 // romanized form. Romanized text has spaces, so it's always scored by word.
+// A line's accepted answers that can earn 100%: the word-for-word ones a
+// scene marks as literal (capped below 100) are left out, so hints and the
+// answer shown always point to a full-marks answer.
+function naturalAnswers(line, language) {
+  const literal = (line.literal && line.literal[language]) || [];
+  const natural = line.text[language].filter((answer) => !literal.includes(answer));
+  return natural.length > 0 ? natural : line.text[language];
+}
+
 function scoreLine(attempt, line, language) {
   const { altScript, byCharacter } = LANGUAGES[language];
   const nativeScore = scoreTranslation(attempt, line.text[language], byCharacter, language);

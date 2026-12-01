@@ -103,7 +103,7 @@ async function gradeWithAi(request) {
 function summaryRequestFor(lines, answers, results, fromLanguage, toLanguage) {
   const reviewed = lines.map((line, index) => ({
     source: line.text[fromLanguage][0].slice(0, AI_MAX_TEXT_LENGTH),
-    reference: line.text[toLanguage][0].slice(0, AI_MAX_TEXT_LENGTH),
+    reference: naturalAnswers(line, toLanguage)[0].slice(0, AI_MAX_TEXT_LENGTH),
     answer: results[index].status === "skipped" ? "" : (answers[index] || "").trim().slice(0, AI_MAX_TEXT_LENGTH),
     score: Math.round(results[index].score * 100),
     feedback: (results[index].aiFeedback || "").slice(0, AI_MAX_TEXT_LENGTH),
