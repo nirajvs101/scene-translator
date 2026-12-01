@@ -127,8 +127,9 @@ const NO_SPEECH_BEFORE_STOP_MS = 10000;
 const FINAL_RESULT_WAIT_MS = 1000;
 
 // Listens until the speaker clicks 🎤 again or goes quiet, and writes the
-// answer into the box, after any text already typed there.
-function startListening(input, micButton, status, onTextChange) {
+// answer into the box, after any text already typed there. `punctuate`
+// turns the bare spoken words into a sentence once the speaker is done.
+function startListening(input, micButton, status, onTextChange, punctuate = punctuateSpeech) {
   if (!SpeechRecognitionClass) {
     status.textContent = "Speaking isn't supported in this browser. Try Chrome or Safari.";
     return;
@@ -156,9 +157,17 @@ function startListening(input, micButton, status, onTextChange) {
     }
     finished = true;
     clearTimeout(stopTimer);
-    // Punctuate once, after the whole answer, rather than at every pause.
+    // Punctuate once, after the whole answer, rather than at every pause. If
+    // that fails, the words stay as heard: the 🎤 must still turn off, or it
+    // would be stuck on "Listening…" with every click ignored.
     if (transcript !== "") {
-      showAnswer(punctuateSpeech(transcript, language));
+      let punctuated = transcript;
+      try {
+        punctuated = punctuate(transcript, language);
+      } catch (error) {
+        console.error("Couldn't punctuate the spoken answer", error);
+      }
+      showAnswer(punctuated);
     }
     micButton.classList.remove("listening");
     micButton.setAttribute("aria-pressed", "false");

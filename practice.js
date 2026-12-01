@@ -253,6 +253,19 @@ function renderPastLine(line, index, result, answer) {
   return item;
 }
 
+// What the punctuation cost and what to fix: "✏️ Punctuation (−6): end the
+// sentence after "morning"; end with "?" instead of ".".
+function appendPunctuationNote(container, result) {
+  if (!result.punctuation) {
+    return;
+  }
+  const note = document.createElement("span");
+  note.className = "punctuation-note";
+  const cost = Math.round(PUNCTUATION_MISTAKE_COST * 100 * result.punctuation.length);
+  note.textContent = `✏️ Punctuation (−${cost}): ${result.punctuation.join("; ")}. `;
+  container.append(note);
+}
+
 // The AI's one-sentence reason, or a note that word matching was used
 // because the AI couldn't answer in time.
 function appendGradeNote(container, result) {
@@ -272,6 +285,7 @@ function appendGradeNote(container, result) {
         : "🤖 The AI was busy, so this was scored by matching words, which misses rewordings. ";
     container.append(note);
   }
+  appendPunctuationNote(container, result);
 }
 
 function actionButton(text, onClick, { primary = false, id = "" } = {}) {
@@ -337,9 +351,21 @@ function renderCurrentCard(line, index, run) {
       activeListening.stop();
     } else {
       status.textContent = "";
-      startListening(input, micButton, status, () => {
-        answers[index] = input.value;
-      });
+      // A browser can pair a cached old punctuation.js with this file, so
+      // the newer function is checked for before it's used.
+      const punctuate = (spoken, language) =>
+        (typeof punctuateLikeAnswer === "function" && punctuateLikeAnswer(spoken, line.text[language] || [], language)) ||
+        punctuateSpeech(spoken, language);
+      startListening(
+        input,
+        micButton,
+        status,
+        () => {
+          answers[index] = input.value;
+          spokenAnswers()[index] = input.value;
+        },
+        punctuate,
+      );
     }
   });
 
@@ -425,7 +451,7 @@ function renderCurrentCard(line, index, run) {
         natural.dir = "auto";
         natural.textContent = result.naturalWay;
         feedback.append("A more natural way to say it: ", natural, " ", speakNatural);
-      } else if (!matchesShownAnswer(line, input.value)) {
+      } else if (result.punctuation || !matchesShownAnswer(line, input.value)) {
         // Underlines come from word matching, so they'd contradict an AI
         // grade (underlining "coffee with milk" after "a latte" got 100).
         const underline = result.gradedBy !== "ai";
@@ -714,6 +740,14 @@ async function checkCurrentLine(input, status) {
       grading = { gradedBy: grading.gradedBy, naturalWay, literal: true };
     }
   }
+  const wasSpoken = spokenAnswers()[index] === input.value;
+  if (!wasSpoken && score > 0 && !grading.graderNote && !grading.untranslated) {
+    const mistakes = punctuationMistakes(answer, line.text[toLanguage], toLanguage);
+    if (mistakes.length > 0) {
+      score = Math.max(0, score - PUNCTUATION_MISTAKE_COST * mistakes.length);
+      grading.punctuation = mistakes.map(describePunctuationMistake);
+    }
+  }
   // A check the AI couldn't grade doesn't count, so a busy moment never
   // locks in a word-matching score that misses a good rewording; nor does
   // an untranslated answer, which isn't an attempt.
@@ -738,6 +772,20 @@ function finishCurrentLine(status) {
       : { ...previous, status };
   refreshCurrentCard({ focus: "next" });
 }
+
+// What the microphone wrote in each line's box. An answer still exactly as
+// spoken isn't graded on punctuation, which the app wrote, not the learner;
+// once edited, it's graded like a typed one. Kept with the scene's answers,
+// so starting over clears both.
+function spokenAnswers() {
+  const answers = currentAnswers();
+  answers.spoken = answers.spoken || [];
+  return answers.spoken;
+}
+
+// Each punctuation mistake in a typed answer costs this much: a missing
+// sentence break, a wrong or missing end mark, or a missing required comma.
+const PUNCTUATION_MISTAKE_COST = 0.03;
 
 // A grader note or an untranslated line got 0 for not translating, so it
 // can't be marked as meaning the same.
