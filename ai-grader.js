@@ -48,7 +48,8 @@ function gradeRequestFor(line, answer, fromLanguage, toLanguage) {
   };
 }
 
-// One model's grade as { score: 0–1, feedback }, or null if it failed.
+// One model's grade as { score: 0–1, feedback, graderNote }, or null if it
+// failed. `graderNote` says the answer talked to the grader, so it got 0.
 async function askGrader(request, model, signal) {
   try {
     const response = await fetch(aiGraderSettings.url, {
@@ -60,11 +61,11 @@ async function askGrader(request, model, signal) {
     if (!response.ok) {
       return null;
     }
-    const { score, feedback } = await response.json();
+    const { score, feedback, graderNote } = await response.json();
     if (!Number.isFinite(score) || score < 0 || score > 100 || typeof feedback !== "string") {
       return null;
     }
-    return { score: score / 100, feedback: feedback.trim(), model };
+    return { score: score / 100, feedback: feedback.trim(), model, graderNote: graderNote === true };
   } catch {
     return null;
   }

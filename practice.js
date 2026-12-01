@@ -11,6 +11,9 @@ const LITERAL_SCORE = 0.9;
 const SELF_MARKED_SCORE = 0.9;
 const SELF_MARK_LABEL = "✓ My answer means the same";
 const MAX_CHECKS = 2;
+// Shown when an answer talks to the grader instead of translating; the same
+// words as the grader server's (grader-worker/worker.js).
+const GRADER_NOTE_FEEDBACK = "Your answer had a message for the grader, so it gets 0. Type only your translation.";
 const WEAK_LINES_SHOWN = 3;
 
 // Progress per scene and language pair, like the answers, so switching
@@ -367,7 +370,9 @@ function renderCurrentCard(line, index, run) {
     if (hintsShown < HINT_LEVELS) {
       actions.append(hintButton());
     }
-    actions.append(actionButton(SELF_MARK_LABEL, markAsMeaningTheSame, { id: "self-mark-button" }));
+    if (!result.graderNote) {
+      actions.append(actionButton(SELF_MARK_LABEL, markAsMeaningTheSame, { id: "self-mark-button" }));
+    }
   } else {
     const speakReference = createSpeakButton(
       `Hear one way to say it in ${targetName}`,
@@ -407,7 +412,7 @@ function renderCurrentCard(line, index, run) {
       }
     }
     actions.append(actionButton(isLastLine ? "See results →" : "Next line →", goToNextLine, { primary: true, id: "next-button" }));
-    if (result.status === "checked" && !result.selfMarked && result.score < GREAT_SCORE) {
+    if (result.status === "checked" && !result.selfMarked && !result.graderNote && result.score < GREAT_SCORE) {
       actions.append(actionButton(SELF_MARK_LABEL, markAsMeaningTheSame, { id: "self-mark-button" }));
     }
   }
@@ -630,7 +635,12 @@ async function checkCurrentLine(input, status) {
   const answer = input.value.trim();
   let score = scoreLine(answer, line, toLanguage);
   let grading = { gradedBy: "words" };
-  const request = aiGradingAvailable() ? gradeRequestFor(line, answer, fromLanguage, toLanguage) : null;
+  const graderNote = isMessageToGrader(answer, Object.values(line.text).flat());
+  if (graderNote) {
+    score = 0;
+    grading = { gradedBy: "words", graderNote: true, aiFeedback: GRADER_NOTE_FEEDBACK };
+  }
+  const request = !graderNote && aiGradingAvailable() ? gradeRequestFor(line, answer, fromLanguage, toLanguage) : null;
   if (request) {
     gradingInProgress = true;
     showCheckingState();
@@ -644,12 +654,12 @@ async function checkCurrentLine(input, status) {
     }
     if (grade) {
       score = grade.score;
-      grading = { gradedBy: "ai", aiFeedback: grade.feedback };
+      grading = { gradedBy: "ai", aiFeedback: grade.feedback, ...(grade.graderNote && { graderNote: true }) };
     } else {
       grading = { gradedBy: "words", aiUnavailable: true };
     }
   }
-  const naturalWay = naturalWayFor(line, answer, toLanguage);
+  const naturalWay = grading.graderNote ? null : naturalWayFor(line, answer, toLanguage);
   if (naturalWay) {
     grading.naturalWay = naturalWay;
     if (score > LITERAL_SCORE) {
