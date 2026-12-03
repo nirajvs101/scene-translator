@@ -156,7 +156,10 @@ function isUsableLine(line, scene) {
     return false;
   }
   const hasEveryLanguage = scene.languages.every((code) => isTextList(line.text[code]));
-  const hasTimes = scene.video === undefined || (isTime(line.start) && isTime(line.end) && isTime(line.playFrom));
+  const isOptionalTime = (value) => value === undefined || isTime(value);
+  const hasTimes =
+    scene.video === undefined ||
+    (isTime(line.start) && isTime(line.end) && isTime(line.playFrom) && isOptionalTime(line.notBefore) && isOptionalTime(line.notAfter));
   return hasEveryLanguage && hasTimes;
 }
 

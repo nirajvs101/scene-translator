@@ -499,6 +499,9 @@ function playClipLine(line, { withLeadIn }) {
     turnAt: line.start,
     // Clips imported through the Gemini chat have rougher times, so a bigger cushion.
     padding: scene.video.padding ?? CLIP_PADDING_SECONDS,
+    // Scenes saved before these limits existed play with the full cushion.
+    notBefore: line.notBefore,
+    notAfter: line.notAfter,
     onTurn: () => setClipCue(`🎯 ${speakerName}: translate this line`),
     onDone: (outcome) => setClipCue(outcome === "done" ? `↻ Replay to hear ${speakerName} again.` : ""),
   });

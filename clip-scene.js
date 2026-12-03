@@ -170,13 +170,13 @@ function clipChatPrompt({ videoId, start, end, sourceLanguage, targetLanguage, r
 It is a scene in ${sourceLanguage}, for a language-practice app: learners watch one short chunk of dialogue at a time and translate it into ${targetLanguage}.
 
 Listen to the audio and split ALL the dialogue between ${from} and ${to} into chunks, right up to ${to}:
-- Each chunk is ONE speaker only. When a different person starts talking, start a new chunk.
+- Each chunk is ONE speaker only. Listen for every change of voice: whenever a different person starts talking, start a new chunk, even for a reply of one or two words ("Oh", "Sir?", "Yes"), which gets its own chunk with "practice": false. Never put two people's words in one chunk; if you're unsure whether the voice changed, split.
 - If one person talks for long, split their turn into chunks of at most 3 sentences.
 - Skip music, background noise, and anything nobody says.
 
 For each chunk give:
 - "speaker": a short label for who is talking, the same label every time for the same person: their name if it is said in the scene, otherwise a short description such as "Waiter" or "Man in grey shirt"
-- "start" and "end": when the chunk's speech starts and ends, as the video's own time (minutes:seconds, as YouTube shows it, so between ${from} and ${to}), with one decimal: for example "${formatClipTime(start + 7)}.5". Write them exactly like that, as text; don't convert them to seconds. Be as precise as you can: these times play exactly that chunk.
+- "start" and "end": when the chunk's speech starts and ends, as the video's own time (minutes:seconds, as YouTube shows it, so between ${from} and ${to}), with one decimal: for example "${formatClipTime(start + 7)}.5". Write them exactly like that, as text; don't convert them to seconds. Be as precise as you can: these times play exactly that chunk, so "start" is when its first word begins and "end" is when its last word ends, before the next person speaks.
 - "original": exactly what is said, in ${sourceLanguage}'s own script (words said in another language, such as English, as they are said)
 ${romanizedNote}
 - "translation": a natural ${targetLanguage} translation a learner could be graded against
@@ -283,11 +283,38 @@ function isWorthTranslating(chunk, targetLanguage) {
   return chunk.practice !== false && !isAlreadyInTargetLanguage(chunk, targetLanguage);
 }
 
+// A chunk short enough to play as the cue just before a line ("Sir?",
+// "Oh!") rather than as dialogue of its own, and how close before the line it
+// has to be. Longer chunks not worth translating (a sentence already in the
+// target language) play only with the whole scene, so a line never starts
+// with someone else's unrelated dialogue.
+const LEAD_IN_MAX_SECONDS = 2.5;
+const LEAD_IN_MAX_GAP_SECONDS = 2;
+const LEAD_IN_MAX_CHUNKS = 2;
+
+// Which chunks before chunks[index] lead into it: the run of short chunks
+// not worth translating that end right before it. Returns the first one's index.
+function leadInStartIndex(chunks, index, targetLanguage) {
+  let first = index;
+  while (
+    first > 0 &&
+    index - first < LEAD_IN_MAX_CHUNKS &&
+    !isWorthTranslating(chunks[first - 1], targetLanguage) &&
+    chunks[first - 1].end - chunks[first - 1].start <= LEAD_IN_MAX_SECONDS &&
+    chunks[first].start - chunks[first - 1].end <= LEAD_IN_MAX_GAP_SECONDS
+  ) {
+    first -= 1;
+  }
+  return first;
+}
+
 // Turns the server's chunks into a scene. Chunks not worth translating
 // ("okay", "yes", or already in the target language) aren't lines of their
-// own: they play just before the next line, so the scene still flows. Each
-// line keeps when its own speech starts and ends, and `playFrom`, where to
-// start so those short chunks play first.
+// own; a short one right before a line plays first as its cue. Each line
+// keeps when its own speech starts and ends; `playFrom`, where to start so
+// its cue plays first; and `notBefore`/`notAfter`, the ends of the chunks
+// around it, so the cushion of extra video never reaches into someone
+// else's dialogue. Where Gemini's times overlap, the line gives way.
 function clipSceneFromImport(
   { title, chunks },
   { videoId, start, end },
@@ -308,14 +335,20 @@ function clipSceneFromImport(
   };
 
   const lines = [];
-  let leadInStart = null;
   let watchOnlyCount = 0;
-  for (const chunk of chunks) {
+  chunks.forEach((chunk, index) => {
     if (!isWorthTranslating(chunk, targetLanguage)) {
-      leadInStart = leadInStart ?? chunk.start;
       watchOnlyCount += 1;
-      continue;
+      return;
     }
+    const firstIndex = leadInStartIndex(chunks, index, targetLanguage);
+    const previous = chunks[firstIndex - 1];
+    const next = chunks[index + 1];
+    const notBefore = previous ? Math.max(start, previous.end) : start;
+    const notAfter = next ? Math.min(end, next.start) : end;
+    // Gemini's times can overlap a neighbor's; the line keeps at least its own words.
+    const lineStart = chunk.start < notBefore && notBefore < chunk.end ? notBefore : chunk.start;
+    const lineEnd = chunk.end > notAfter && notAfter > lineStart ? notAfter : chunk.end;
     const translations = [chunk.translation, ...(chunk.alternatives || [])].filter(
       (translation, index, all) => translation && all.indexOf(translation) === index,
     );
@@ -326,12 +359,13 @@ function clipSceneFromImport(
     lines.push({
       speaker: speakerKeyFor(chunk.speaker),
       text,
-      start: chunk.start,
-      end: chunk.end,
-      playFrom: leadInStart ?? chunk.start,
+      start: lineStart,
+      end: lineEnd,
+      playFrom: firstIndex < index ? chunks[firstIndex].start : lineStart,
+      notBefore: Math.min(notBefore, lineStart),
+      notAfter: Math.max(notAfter, lineEnd),
     });
-    leadInStart = null;
-  }
+  });
   if (lines.length === 0) {
     throw new Error("No dialogue to translate was found in that part of the video. Try a part where people talk more.");
   }
@@ -459,9 +493,19 @@ function isClipPlaying() {
 // Plays the video from `from` to `to` (seconds), calling onTurn once it
 // reaches `turnAt` (where the line to translate starts) and onDone with
 // "done" or "stopped" at the end. `padding` is the extra video around it,
-// so no word is cut off. Plays at the speed picked on the card (normal
-// until one is picked). Resolves once playback has ended either way.
-async function playClipSegment({ from, to, turnAt = from, padding = CLIP_PADDING_SECONDS, onTurn = () => {}, onDone = () => {} }) {
+// so no word is cut off, kept between `notBefore` and `notAfter` so it
+// doesn't run into the dialogue around it. Plays at the speed picked on the
+// card (normal until one is picked). Resolves once playback has ended either way.
+async function playClipSegment({
+  from,
+  to,
+  turnAt = from,
+  padding = CLIP_PADDING_SECONDS,
+  notBefore = 0,
+  notAfter = Infinity,
+  onTurn = () => {},
+  onDone = () => {},
+}) {
   stopClipPlayback();
   const player = clipVideo.readyPromise && (await clipVideo.readyPromise);
   if (!player) {
@@ -477,8 +521,8 @@ async function playClipSegment({ from, to, turnAt = from, padding = CLIP_PADDING
       resolve(outcome);
     };
     clipVideo.playback = { stop: () => finish("stopped") };
-    const start = Math.max(0, from - padding);
-    const stopAt = to + padding;
+    const start = Math.max(0, notBefore, from - padding);
+    const stopAt = Math.min(notAfter, to + padding);
     player.setPlaybackRate(clipPlaybackRate);
     player.seekTo(start, true);
     player.playVideo();
@@ -488,7 +532,7 @@ async function playClipSegment({ from, to, turnAt = from, padding = CLIP_PADDING
     }
     clipVideo.pollTimer = setInterval(() => {
       const now = player.getCurrentTime();
-      if (!reachedTurn && now >= turnAt - padding) {
+      if (!reachedTurn && now >= Math.max(start, turnAt - padding)) {
         reachedTurn = true;
         onTurn();
       }

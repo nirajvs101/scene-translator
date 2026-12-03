@@ -336,6 +336,46 @@ button:focus-visible {
   margin-bottom: 16px;
 }
 
+/* From/To come first, big enough to remember where they are, since the
+   scene box's own forms depend on them. */
+.language-choice {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 16px;
+}
+
+.scene-info .language-choice-title {
+  font: 600 1.4rem var(--display-font);
+  text-align: center;
+}
+
+.language-choice .direction {
+  justify-content: center;
+  margin-top: 8px;
+  gap: 12px;
+}
+
+.language-choice .picker {
+  align-items: center;
+}
+
+.language-choice .picker-label {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.language-choice .picker-button {
+  min-width: 220px;
+  padding: 12px 18px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.language-choice #swap-button {
+  padding: 12px 16px;
+  font-size: 1.25rem;
+}
+
 .scene-picker-label {
   display: block;
   margin-bottom: 8px;

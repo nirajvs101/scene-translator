@@ -493,9 +493,9 @@ function showScene(notice = "") {
   document.getElementById("play-translations-label").textContent =
     `Read the ${languageName(toLanguage)} after each line`;
   document.getElementById("custom-languages").textContent =
-    `It will be in ${languageName(fromLanguage)} and ${languageName(toLanguage)}. To use others, change From and To below first.`;
+    `It will be in ${languageName(fromLanguage)} and ${languageName(toLanguage)}. To use others, change From and To at the top first.`;
   document.getElementById("clip-languages").textContent =
-    `The video should be in ${languageName(fromLanguage)}, and you'll translate it into ${languageName(toLanguage)}. To use others, change From and To below first.`;
+    `The video should be in ${languageName(fromLanguage)}, and you'll translate it into ${languageName(toLanguage)}. To use others, change From and To at the top first.`;
   showClipVideo(scene.video);
   // A clip is heard in the video, so the offer to read lines aloud doesn't apply.
   document.getElementById("auto-play-offer").hidden = Boolean(scene.video) || loadAutoPlayChoice() !== null;

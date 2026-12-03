@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=81d63fd3" />
+    <link rel="stylesheet" href="style.css?v=8c1a62e4" />
   </head>
   <body>
     <header class="top-bar">
@@ -28,6 +28,14 @@
         <p id="daily-word-status" class="daily-word-status" aria-live="polite"></p>
       </section>
       <section class="scene-info">
+        <div class="language-choice card">
+          <h2 class="language-choice-title">Select your languages</h2>
+          <div class="direction">
+            <div id="from-picker"></div>
+            <button type="button" id="swap-button" aria-label="Swap languages" title="Swap languages">⇄</button>
+            <div id="to-picker"></div>
+          </div>
+        </div>
         <div class="scene-choice card">
           <span id="scene-picker-label" class="scene-picker-label">Pick a scene</span>
           <input
@@ -162,11 +170,6 @@
           <p id="scene-notice" class="scene-notice" aria-live="polite"></p>
           <h2 id="scene-title"></h2>
           <p id="scene-description"></p>
-          <div class="direction">
-            <div id="from-picker"></div>
-            <button type="button" id="swap-button" aria-label="Swap languages" title="Swap languages">⇄</button>
-            <div id="to-picker"></div>
-          </div>
           <ul id="speaker-legend" class="legend"></ul>
           <div class="listen-bar">
             <button type="button" id="play-scene" class="primary" aria-pressed="false">▶ Play scene</button>
@@ -277,8 +280,8 @@
     <script src="punctuation.js?v=6aaecef2"></script>
     <script src="language-picker.js?v=31193603"></script>
     <script src="scene-search.js?v=3e889582"></script>
-    <script src="custom-scene.js?v=428feca8"></script>
-    <script src="clip-scene.js?v=2355eeee"></script>
+    <script src="custom-scene.js?v=9a2272c4"></script>
+    <script src="clip-scene.js?v=1e8e000e"></script>
     <script src="ai-voices.js?v=d98d6ba9"></script>
     <script src="speak.js?v=7a1449b4"></script>
     <script src="ai-grader.js?v=fb23023f"></script>
@@ -286,7 +289,7 @@
     <script src="word-of-the-day.js?v=8802265b"></script>
     <script src="streak.js?v=9e073081"></script>
     <script src="celebrate.js?v=2b96e805"></script>
-    <script src="practice.js?v=d6c7ba08"></script>
-    <script src="app.js?v=004c7aaf"></script>
+    <script src="practice.js?v=8eb8c527"></script>
+    <script src="app.js?v=2585fc1f"></script>
   </body>
 </html>
