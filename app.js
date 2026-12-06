@@ -1040,5 +1040,8 @@ setUpAutoPlay();
 setUpSoundEffects();
 setUpWordOfTheDaySpeech();
 setUpStreak();
+if (typeof setUpPageSwitch === "function") {
+  setUpPageSwitch();
+}
 renderScenePicker();
 setLanguages(fromLanguage, toLanguage);

@@ -636,6 +636,15 @@ function renderDialogue() {
   if (allDone) {
     renderResults(run);
   }
+  saveProgressIfAvailable();
+}
+
+// Keeps the Progress page's history up to date (progress.js). A browser
+// still holding an older cached copy without it just skips this.
+function saveProgressIfAvailable() {
+  if (typeof recordRunProgress === "function") {
+    recordRunProgress();
+  }
 }
 
 function currentCard() {
@@ -647,6 +656,7 @@ function refreshCurrentCard({ focus }) {
   const run = currentRun();
   const fresh = renderCurrentCard(scene.lines[run.index], run.index, run);
   currentCard().replaceWith(fresh);
+  saveProgressIfAvailable();
   if (focus === "answer") {
     const input = fresh.querySelector("textarea");
     input.focus();

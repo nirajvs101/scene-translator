@@ -7,14 +7,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=8c1a62e4" />
+    <link rel="stylesheet" href="style.css?v=3c5fc356" />
   </head>
   <body>
     <header class="top-bar">
-      <h1>Scene Translator</h1>
+      <div class="top-bar-inner">
+        <h1>Scene Translator</h1>
+        <nav class="page-switch" aria-label="Pages">
+          <button type="button" data-page="practice" class="current" aria-pressed="true"><span aria-hidden="true">📝</span>Practice</button>
+          <button type="button" data-page="progress" aria-pressed="false"><span aria-hidden="true">📈</span>Progress</button>
+        </nav>
+      </div>
     </header>
 
-    <main>
+    <main id="practice-page">
       <p class="tagline">Jump into a conversation, translate each line, and see how close you get.</p>
       <p id="streak" class="streak" role="status"></p>
       <section class="word-of-the-day" aria-labelledby="word-of-the-day-title">
@@ -271,6 +277,31 @@
       </section>
     </main>
 
+    <main id="progress-page" class="history-page" hidden>
+      <h2 class="history-title">📈 Your progress</h2>
+      <div id="history-empty" class="card history-empty" hidden>
+        <p>Nothing here yet. Check a line in any scene and your progress starts showing up here, finished or not.</p>
+        <button type="button" class="primary" data-page="practice">📝 Start practicing</button>
+      </div>
+      <div id="history-content">
+        <ul id="history-totals" class="history-totals" aria-label="Totals"></ul>
+        <section class="card" aria-labelledby="history-weeks-title">
+          <h3 id="history-weeks-title">Average score by week</h3>
+          <p class="history-note">The lines you checked each week, over the last 8 weeks.</p>
+          <ol id="history-weeks" class="history-weeks"></ol>
+        </section>
+        <section id="history-pairs-section" class="card" aria-labelledby="history-pairs-title">
+          <h3 id="history-pairs-title">By language pair</h3>
+          <ul id="history-pairs" class="history-list"></ul>
+        </section>
+        <section class="card" aria-labelledby="history-scenes-title">
+          <h3 id="history-scenes-title">Scenes</h3>
+          <p class="history-note">Most recent first. Each score is one time through the scene.</p>
+          <ul id="history-scenes" class="history-list"></ul>
+        </section>
+      </div>
+    </main>
+
     <script src="scene.js?v=4a2d9d36"></script>
     <script src="doctor-scene.js?v=7bd876e6"></script>
     <script src="directions-scene.js?v=dbcfa478"></script>
@@ -289,7 +320,8 @@
     <script src="word-of-the-day.js?v=8802265b"></script>
     <script src="streak.js?v=9e073081"></script>
     <script src="celebrate.js?v=2b96e805"></script>
-    <script src="practice.js?v=8eb8c527"></script>
-    <script src="app.js?v=2585fc1f"></script>
+    <script src="practice.js?v=b50a7851"></script>
+    <script src="progress.js?v=3dd380da"></script>
+    <script src="app.js?v=f4dd9c64"></script>
   </body>
 </html>

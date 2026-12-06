@@ -69,16 +69,256 @@ body {
   border-bottom: 4px solid var(--accent-edge);
 }
 
-.top-bar h1,
+.top-bar-inner,
 main {
   max-width: 760px;
   margin: 0 auto;
   padding: 0 16px;
 }
 
+.top-bar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-block: 8px;
+}
+
 .top-bar h1 {
-  padding-block: 12px;
+  margin: 0;
+  padding-block: 4px;
   font: 600 1.6rem/1.2 var(--display-font);
+}
+
+/* Practice | Progress: both choices always showing, the current one filled. */
+.page-switch {
+  display: flex;
+  padding: 4px;
+  background: var(--accent-edge);
+  border-radius: 999px;
+}
+
+.top-bar .page-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 16px;
+  font: 600 1rem var(--display-font);
+  color: #fff;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.top-bar .page-switch button:hover {
+  background: rgb(255 255 255 / 15%);
+}
+
+.top-bar .page-switch button.current {
+  color: var(--accent-edge);
+  background: #fff;
+}
+
+.top-bar .page-switch button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .page-switch {
+    flex: 1 1 100%;
+    margin-bottom: 4px;
+  }
+
+  .top-bar .page-switch button {
+    flex: 1;
+  }
+
+  .history-totals {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .history-tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* --- The Progress page (progress.js) --- */
+
+.history-page {
+  padding-bottom: 40px;
+}
+
+.history-title {
+  margin: 20px 0 12px;
+  font: 600 1.6rem/1.25 var(--display-font);
+  color: var(--accent-edge);
+}
+
+.history-page section,
+.history-empty {
+  margin-bottom: 16px;
+}
+
+.history-page h3 {
+  margin: 0;
+  font: 600 1.2rem var(--display-font);
+  color: var(--accent-edge);
+}
+
+.history-note {
+  margin: 2px 0 12px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.history-empty p {
+  margin: 0 0 12px;
+}
+
+.history-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.history-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 8px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--card);
+  border-radius: 20px;
+  box-shadow: 0 3px 0 var(--border);
+}
+
+.history-tile-icon {
+  font-size: 1.3rem;
+}
+
+.history-tile b {
+  font: 600 1.6rem/1.2 var(--display-font);
+  color: var(--accent-edge);
+}
+
+.history-weeks {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-week {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.history-week-value {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent-edge);
+}
+
+.history-week-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 44px;
+  height: 120px;
+  background: var(--accent-soft);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.history-week-bar {
+  width: 100%;
+  background: var(--accent);
+  border-radius: 8px 8px 0 0;
+}
+
+.history-week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.history-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-row,
+.history-scene {
+  padding: 10px 0;
+  border-top: 1px solid var(--accent-soft);
+}
+
+.history-row:first-child,
+.history-scene:first-child {
+  border-top: 0;
+}
+
+.history-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.history-row-name {
+  font-weight: 700;
+}
+
+.history-row-detail {
+  color: var(--muted);
+}
+
+.history-scene-title {
+  margin: 0;
+}
+
+.history-scene-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 4px 0 0;
+}
+
+.history-stars {
+  color: #e0a100;
+  letter-spacing: 1px;
+}
+
+.history-trend {
+  font-weight: 700;
+  color: var(--good);
+}
+
+.history-unfinished {
+  padding: 1px 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--partial);
+  background: var(--partial-bg);
+  border-radius: 999px;
 }
 
 /* A white bubble, like the cards, so it reads clearly over the greeting wall. */
