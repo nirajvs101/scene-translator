@@ -24,11 +24,9 @@
     <dialog id="sync-dialog" class="sync-dialog" aria-labelledby="sync-title">
       <h2 id="sync-title">🔗 Sync your devices</h2>
       <div id="sync-off">
-        <p>Keep your progress, stars, and your own scenes and clips the same on your phone and laptop.</p>
-        <p class="sync-step">On your first device</p>
-        <button type="button" id="sync-start" class="primary">Get a sync code</button>
+        <button type="button" id="sync-start" class="primary">Start sync</button>
         <form id="sync-join-form" class="sync-join">
-          <label class="sync-step" for="sync-code-input">On your other devices, enter that code</label>
+          <label class="sync-step" for="sync-code-input">Enter sync code</label>
           <div class="sync-join-row">
             <input type="text" id="sync-code-input" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="river-tiger-lamp-427" />
             <button type="submit" id="sync-join" class="primary">Connect</button>
@@ -36,11 +34,11 @@
         </form>
       </div>
       <div id="sync-on" hidden>
-        <p>This device is synced. To add another device, open Scene Translator there, tap 🔗 Sync, and enter:</p>
+        <p class="sync-step">Your sync code</p>
         <p id="sync-code-shown" class="sync-code"></p>
         <button type="button" id="sync-stop">Stop syncing on this device</button>
       </div>
-      <p class="sync-note">Anyone with your code can see and change what's synced, so only enter it on your own devices.</p>
+      <p class="sync-note">🔒 Share your code only with your own devices.</p>
       <p id="sync-status" class="sync-status" role="status"></p>
       <button type="button" id="sync-close" class="sync-close">Close</button>
     </dialog>
@@ -348,7 +346,7 @@
     <script src="practice.js?v=164eb7e3"></script>
     <script src="progress.js?v=143e3dcf"></script>
     <script src="sync-merge.js?v=698900c1"></script>
-    <script src="sync.js?v=bc02ea5b"></script>
+    <script src="sync.js?v=e0985b01"></script>
     <script src="app.js?v=79600129"></script>
   </body>
 </html>

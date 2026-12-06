@@ -211,7 +211,7 @@ async function startNewSync() {
   }
   saveSyncCode(result.code);
   renderSyncDialog();
-  setSyncStatus(`Synced ✓ at ${syncTime()}. Now enter this code on your other device.`);
+  setSyncStatus(`Synced ✓ Enter this code on your other device.`);
 }
 
 async function joinSync(event) {
@@ -238,13 +238,13 @@ async function joinSync(event) {
   saveSyncCode(code);
   input.value = "";
   renderSyncDialog();
-  setSyncStatus(`Connected and synced ✓ at ${syncTime()}. Your progress, stars, and scenes from both devices are here now.`);
+  setSyncStatus("Connected and synced ✓");
 }
 
 function stopSync() {
   saveSyncCode(null);
   renderSyncDialog();
-  setSyncStatus("This device stopped syncing. Everything already here stays.");
+  setSyncStatus("This device stopped syncing. Progress is saved.");
 }
 
 function setUpSync() {
