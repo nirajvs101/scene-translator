@@ -502,13 +502,11 @@ function showScene(notice = "") {
   if (typeof renderReviewButton === "function") {
     renderReviewButton();
   }
-  // A clip is heard in the video, so the offer to read lines aloud doesn't apply.
-  document.getElementById("auto-play-offer").hidden = Boolean(scene.video) || loadAutoPlayChoice() !== null;
   markChosenScene();
   updateSceneStars();
   renderLegend();
   renderDialogue();
-  autoPlayCurrentLine();
+  playCurrentClipLine();
 }
 
 function markChosenScene() {
@@ -1044,7 +1042,6 @@ document.getElementById("play-scene").addEventListener("click", () => {
 });
 renderSpeedPills();
 setUpListenSettings();
-setUpAutoPlay();
 setUpSoundEffects();
 setUpWordOfTheDaySpeech();
 setUpStreak();
@@ -1056,6 +1053,12 @@ if (typeof setUpSync === "function") {
 }
 if (typeof setUpReview === "function") {
   setUpReview();
+}
+if (typeof setUpDisplaySettings === "function") {
+  setUpDisplaySettings();
+}
+if (typeof setUpShortcuts === "function") {
+  setUpShortcuts();
 }
 renderScenePicker();
 setLanguages(fromLanguage, toLanguage);

@@ -856,7 +856,7 @@ async function goToNextLine() {
     const showFrom = hasVideo ? document.getElementById("clip-video") : next;
     showFrom.scrollIntoView({ behavior, block: hasVideo ? "start" : "nearest" });
     next.querySelector("textarea").focus({ preventScroll: true });
-    autoPlayCurrentLine();
+    playCurrentClipLine();
   } else {
     document.getElementById("results").scrollIntoView({ behavior: "smooth", block: "start" });
     countTodayIfPracticed();
@@ -864,73 +864,19 @@ async function goToNextLine() {
   }
 }
 
-const AUTO_PLAY_KEY = "scene-translator-auto-play";
-
-// "on", "off", or null if the learner hasn't been asked yet.
-function loadAutoPlayChoice() {
-  try {
-    return localStorage.getItem(AUTO_PLAY_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function saveAutoPlayChoice(isOn) {
-  try {
-    localStorage.setItem(AUTO_PLAY_KEY, isOn ? "on" : "off");
-  } catch {
-    // The choice still applies until the page closes.
-  }
-}
-
-// Reads the current card's line, just as if its 🔊 were pressed; a clip line
-// always plays (with the short lines before it), since it's only heard.
-// Browsers only allow sound once the person has clicked something on the
-// page, so before that this does nothing.
-function autoPlayCurrentLine() {
+// A clip line plays its moment of the video when its card appears (with the
+// short lines before it), since it's heard, not read; a text line is only
+// read aloud when its 🔊 is pressed. Browsers only allow sound once the
+// person has clicked something on the page, so before that this does nothing.
+function playCurrentClipLine() {
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
     return;
   }
   const run = currentRun();
   const currentLine = scene.lines[run.index];
-  if (currentLine && lineVideo(currentLine)) {
-    if (!isFinished(run.results[run.index])) {
-      playClipLine(currentLine, { withLeadIn: true });
-    }
-    return;
+  if (currentLine && lineVideo(currentLine) && !isFinished(run.results[run.index])) {
+    playClipLine(currentLine, { withLeadIn: true });
   }
-  if (scene.video) {
-    return;
-  }
-  if (!document.getElementById("auto-play").checked) {
-    return;
-  }
-  const card = currentCard();
-  const speakButton = card && card.querySelector(".original .speak");
-  if (speakButton && !speakButton.classList.contains("speaking")) {
-    speakButton.click();
-  }
-}
-
-// Auto-play starts off. The first time, a banner asks; the answer is
-// remembered, and its switch in Listening settings changes it later.
-function setUpAutoPlay() {
-  const toggle = document.getElementById("auto-play");
-  const offer = document.getElementById("auto-play-offer");
-  const choice = loadAutoPlayChoice();
-  toggle.checked = choice === "on";
-  offer.hidden = choice !== null;
-  const choose = (isOn) => {
-    saveAutoPlayChoice(isOn);
-    toggle.checked = isOn;
-    offer.hidden = true;
-    if (isOn) {
-      autoPlayCurrentLine();
-    }
-  };
-  document.getElementById("auto-play-yes").addEventListener("click", () => choose(true));
-  document.getElementById("auto-play-no").addEventListener("click", () => choose(false));
-  toggle.addEventListener("change", () => choose(toggle.checked));
 }
 
 function askToSkipAll() {
@@ -971,7 +917,7 @@ async function skipToResults() {
 function resetRun() {
   answersByPair[answersKey()] = [];
   runsByPair[answersKey()] = newRun();
-  animateChange(renderDialogue).then(autoPlayCurrentLine);
+  animateChange(renderDialogue).then(playCurrentClipLine);
 }
 
 function renderStars(count) {

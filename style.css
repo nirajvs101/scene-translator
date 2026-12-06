@@ -17,20 +17,118 @@
   --partial-bg: #fff3c4;
   --off: #b02323;
   --off-bg: #ffecec;
+  /* Text and icons on the blue accent (buttons, the top bar). */
+  --on-accent: #ffffff;
+  /* Shadows and the dim behind dialogs. */
+  --shadow: #0c447c;
+  --stars: #d9a400;
+  --glow: var(--glow);
+  --danger-edge: var(--danger-edge);
+  --switch-off: #d5e3f2;
+  /* Speaker colors are darkened toward this for text. */
+  --ink-mix: #000000;
+  --top-bar-bg: #185fa5;
+  --top-bar-text: #ffffff;
+  --top-bar-edge: #0c447c;
   --display-font: "Fredoka", system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Scripts Nunito lacks (Devanagari, Arabic, CJK…) fall back to the system font. */
   --body-font: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Dark mode (⚙️ Settings, or the device's own setting). */
+:root[data-theme="dark"] {
+  --background: #0f1d2c;
+  --page-background: #0b1724;
+  --greeting: #0f1f31;
+  --card: #15273b;
+  --text: #e6eef7;
+  --muted: #a6b7ca;
+  --border: #2e4d6f;
+  --accent: #5aa5ec;
+  --accent-hover: #7db9f1;
+  --accent-edge: #a3cdf5;
+  --accent-soft: #1d3856;
+  --good: #7fd68e;
+  --good-bg: #173a24;
+  --partial: #f2c463;
+  --partial-bg: #3a2e10;
+  --off: #ff9b9b;
+  --off-bg: #3d1a1a;
+  --on-accent: #06182b;
+  --shadow: #000000;
+  --stars: #f2c440;
+  --glow: #8a6d10;
+  --danger-edge: #c44545;
+  --switch-off: #2a4563;
+  --ink-mix: #ffffff;
+  --top-bar-bg: #10233a;
+  --top-bar-text: #e6eef7;
+  --top-bar-edge: #2e4d6f;
+  color-scheme: dark;
+}
+
+/* High contrast (⚙️ Settings, or the device's own setting): stronger text,
+   borders, and buttons, and no background wall. */
+:root[data-contrast="more"] {
+  --page-background: #ffffff;
+  --card: #ffffff;
+  --text: #000000;
+  --muted: #1f2f40;
+  --border: #0c2a48;
+  --accent: #0a3f78;
+  --accent-hover: #062f5c;
+  --accent-edge: #021d3b;
+  --accent-soft: #d6e6f8;
+  --good: #0b4a1a;
+  --partial: #5a3000;
+  --off: #7a0f0f;
+}
+
+:root[data-theme="dark"][data-contrast="more"] {
+  --page-background: #000000;
+  --card: #000000;
+  --text: #ffffff;
+  --muted: #dde7f2;
+  --border: #bcd7f2;
+  --accent: #9fd0ff;
+  --accent-hover: #c4e2ff;
+  --accent-edge: #e2f0ff;
+  --accent-soft: #10253d;
+  --good: #a8f0b4;
+  --partial: #ffd88a;
+  --off: #ffbcbc;
+  --on-accent: #000000;
+}
+
+:root[data-contrast="more"] .card,
+:root[data-contrast="more"] .line,
+:root[data-contrast="more"] .custom-panel,
+:root[data-contrast="more"] .history-tile,
+:root[data-contrast="more"] .tagline,
+:root[data-contrast="more"] .streak {
+  outline: 2px solid var(--border);
+}
+
+:root[data-background="off"] .greeting-wall,
+:root[data-contrast="more"] .greeting-wall {
+  display: none;
 }
 
 * {
   box-sizing: border-box;
 }
 
+/* 17px at the browser's default size, so it follows the text size people
+   set in their browser or phone; ⚙️ Settings scales it with --text-scale. */
+html {
+  font-size: calc(106.25% * var(--text-scale, 1));
+}
+
 body {
   margin: 0;
   background: var(--page-background);
   color: var(--text);
-  font: 17px/1.5 var(--body-font);
+  font: 1rem/1.5 var(--body-font);
 }
 
 /* "Hello" in every language, tilted behind everything (greeting-wall.js). */
@@ -64,9 +162,16 @@ body {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--accent);
-  color: #fff;
-  border-bottom: 4px solid var(--accent-edge);
+  background: var(--top-bar-bg);
+  color: var(--top-bar-text);
+  border-bottom: 4px solid var(--top-bar-edge);
+}
+
+/* 🔗 Sync and ⚙️ stay together, beside the title. */
+.top-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .top-bar-inner,
@@ -95,7 +200,7 @@ main {
 .page-switch {
   display: flex;
   padding: 4px;
-  background: var(--accent-edge);
+  background: var(--top-bar-edge);
   border-radius: 999px;
 }
 
@@ -106,7 +211,7 @@ main {
   gap: 6px;
   padding: 7px 16px;
   font: 600 1rem var(--display-font);
-  color: #fff;
+  color: var(--top-bar-text);
   background: transparent;
   border: 0;
   border-radius: 999px;
@@ -114,16 +219,16 @@ main {
 }
 
 .top-bar .page-switch button:hover {
-  background: rgb(255 255 255 / 15%);
+  background: color-mix(in srgb, var(--top-bar-text) 15%, transparent);
 }
 
 .top-bar .page-switch button.current {
-  color: var(--accent-edge);
-  background: #fff;
+  color: var(--top-bar-bg);
+  background: var(--top-bar-text);
 }
 
 .top-bar .page-switch button:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--top-bar-text);
   outline-offset: 2px;
 }
 
@@ -131,15 +236,144 @@ main {
 .top-bar .sync-open {
   padding: 7px 14px;
   font: 600 1rem var(--display-font);
-  color: #fff;
+  color: var(--top-bar-text);
   background: transparent;
-  border: 2px solid rgb(255 255 255 / 60%);
+  border: 2px solid color-mix(in srgb, var(--top-bar-text) 60%, transparent);
   border-radius: 999px;
 }
 
 .top-bar .sync-open:hover {
-  background: rgb(255 255 255 / 15%);
-  border-color: #fff;
+  background: color-mix(in srgb, var(--top-bar-text) 15%, transparent);
+  border-color: var(--top-bar-text);
+}
+
+.top-bar .settings-open {
+  padding: 6px 10px;
+  font-size: 1.15rem;
+  line-height: 1;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+
+.top-bar .settings-open:hover {
+  background: color-mix(in srgb, var(--top-bar-text) 15%, transparent);
+  border-color: transparent;
+}
+
+/* Follows you down the page, just under the top bar, until the scene is on
+   screen. On wide screens it sits on the background beside the page's
+   content column; narrower, it's a small pill at the right edge. */
+.jump-to-scene {
+  position: absolute;
+  top: calc(100% + 44px);
+  right: 16px;
+  padding: 7px 14px;
+  font: 600 1rem var(--display-font);
+  white-space: nowrap;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent-edge);
+  border-radius: 999px;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--shadow) 30%, transparent);
+}
+
+.jump-to-scene:hover {
+  background: var(--accent-hover);
+}
+
+.jump-to-scene:active {
+  transform: translateY(2px);
+}
+
+/* Wide enough for the background beside the 760px content column to fit it. */
+@media (min-width: 1300px) {
+  .jump-to-scene {
+    right: auto;
+    left: calc(50% + 380px + 24px);
+  }
+}
+
+/* It can be dragged anywhere (shortcuts.js), so a touch on it moves it
+   instead of scrolling the page. */
+.jump-to-scene {
+  touch-action: none;
+  cursor: grab;
+}
+
+.jump-to-scene.dragging {
+  cursor: grabbing;
+  transform: scale(1.06);
+  transition: none;
+}
+
+
+.jump-to-scene[hidden] {
+  display: none;
+}
+
+.display-settings .option-group {
+  margin: 0 0 12px;
+}
+
+.text-size-pills .option-pill span {
+  min-width: 48px;
+  text-align: center;
+}
+
+.size-small { font-size: 0.85rem; }
+.size-normal { font-size: 1rem; }
+.size-large { font-size: 1.2rem; }
+.size-larger { font-size: 1.4rem; }
+
+.settings-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.settings-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.app-dialog .settings-hint {
+  margin: 6px 0 12px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.shortcuts-title {
+  margin: 18px 0 0;
+  font: 600 1.15rem var(--display-font);
+  color: var(--accent-edge);
+}
+
+.shortcut-list {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.shortcut-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.shortcut-list kbd {
+  min-width: 32px;
+  padding: 2px 8px;
+  font: 700 0.95rem var(--display-font);
+  text-align: center;
+  color: var(--accent-edge);
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  border-bottom-width: 3px;
+  border-radius: 8px;
 }
 
 .top-bar .sync-open.synced {
@@ -148,31 +382,33 @@ main {
   border-color: var(--good-bg);
 }
 
-.sync-dialog {
+.app-dialog {
   width: min(460px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
   padding: 20px;
   color: var(--text);
   background: var(--card);
   border: 0;
   border-radius: 20px;
-  box-shadow: 0 12px 40px rgb(12 68 124 / 30%);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--shadow) 30%, transparent);
 }
 
-.sync-dialog::backdrop {
-  background: rgb(12 42 68 / 45%);
+.app-dialog::backdrop {
+  background: color-mix(in srgb, var(--shadow) 45%, transparent);
 }
 
-.sync-dialog h2 {
+.app-dialog h2 {
   margin: 0 0 8px;
   font: 600 1.4rem var(--display-font);
   color: var(--accent-edge);
 }
 
-.sync-dialog p {
+.app-dialog p {
   margin: 0 0 12px;
 }
 
-.sync-dialog .sync-step {
+.app-dialog .sync-step {
   display: block;
   margin: 16px 0 6px;
   font: 600 1rem var(--display-font);
@@ -204,7 +440,7 @@ main {
   user-select: all;
 }
 
-.sync-dialog .sync-note {
+.app-dialog .sync-note {
   margin-top: 16px;
   font-size: 0.9rem;
   color: var(--muted);
@@ -232,6 +468,14 @@ main {
     flex: 1 1 100%;
     order: 3;
     margin-bottom: 4px;
+  }
+
+  .top-bar h1 {
+    font-size: 1.3rem;
+  }
+
+  .top-bar .sync-open {
+    padding: 5px 12px;
   }
 
   .top-bar .page-switch button {
@@ -404,7 +648,7 @@ main {
 }
 
 .history-stars {
-  color: #e0a100;
+  color: var(--stars);
   letter-spacing: 1px;
 }
 
@@ -457,7 +701,7 @@ main {
   margin: 10px auto 0;
   padding: 8px 18px;
   font: 600 1rem/1.3 var(--display-font);
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent);
   border-color: var(--accent-edge);
   border-radius: 999px;
@@ -633,7 +877,7 @@ main {
   background: var(--card);
   border: 2px solid var(--border);
   border-radius: 16px;
-  box-shadow: 0 8px 24px rgb(12 68 124 / 20%);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--shadow) 20%, transparent);
 }
 
 .picker-search {
@@ -816,7 +1060,7 @@ button:focus-visible {
   font-size: 0.8rem;
   line-height: 1;
   letter-spacing: 1px;
-  color: #d9a400;
+  color: var(--stars);
   opacity: 0.85;
 }
 
@@ -828,10 +1072,10 @@ button.scene-delete {
   height: 26px;
   margin: 0;
   padding: 0;
-  border: 2px solid #fff;
+  border: 2px solid var(--on-accent);
   border-radius: 50%;
   background: var(--off);
-  color: #fff;
+  color: var(--on-accent);
   font: 700 0.95rem/1 system-ui, sans-serif;
 }
 
@@ -846,7 +1090,7 @@ button.scene-delete:active {
   transform: none;
   margin: 0;
   border-width: 2px;
-  background: #7c1818;
+  background: var(--danger-edge);
 }
 
 /* With a mouse the X appears on hover. Touchscreens can't hover, so it stays visible. */
@@ -866,7 +1110,7 @@ button.active,
 button.primary {
   background: var(--accent);
   border-color: var(--accent-edge);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 button.primary {
@@ -951,7 +1195,7 @@ button.primary:hover {
 .option-pill input:checked + span {
   background: var(--accent);
   border-color: var(--accent-edge);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .option-pill input:focus-visible + span {
@@ -1082,8 +1326,8 @@ button.primary:hover {
 
 button.danger {
   background: var(--off);
-  border-color: #7c1818;
-  color: #fff;
+  border-color: var(--danger-edge);
+  color: var(--on-accent);
 }
 
 .custom-preview {
@@ -1155,14 +1399,14 @@ button.danger {
 
 .speaker-name {
   font: 600 1rem var(--display-font);
-  color: color-mix(in srgb, var(--speaker-color) 75%, black);
+  color: color-mix(in srgb, var(--speaker-color) 75%, var(--ink-mix));
 }
 
 .original {
   margin: 4px 0 10px;
   padding: 10px 14px;
   border-radius: 16px 16px 16px 4px;
-  background: color-mix(in srgb, var(--speaker-color) 12%, white);
+  background: color-mix(in srgb, var(--speaker-color) 12%, var(--card));
   font-size: 1.1rem;
 }
 
@@ -1315,7 +1559,7 @@ textarea:focus {
   margin: 0;
   border: 2px solid var(--border);
   border-radius: 999px;
-  background: #d5e3f2;
+  background: var(--switch-off);
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -1539,7 +1783,7 @@ button.prompt-button.primary {
 .clip-speed[aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--accent-edge);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .clip-cue {
@@ -1567,7 +1811,6 @@ button.prompt-button.primary {
   gap: 8px;
 }
 
-.auto-play-offer,
 .skip-all-confirm {
   margin: 0 0 12px;
   padding: 12px 14px;
@@ -1578,12 +1821,10 @@ button.prompt-button.primary {
   animation: card-enter 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.auto-play-offer p,
 .skip-all-confirm p {
   margin: 0 0 10px;
 }
 
-.auto-play-offer button,
 .skip-all-confirm button {
   margin: 0 8px 4px 0;
 }
@@ -1628,7 +1869,7 @@ button.prompt-button.primary {
 
 .past-speaker {
   font: 600 0.95rem var(--display-font);
-  color: color-mix(in srgb, var(--speaker-color) 75%, black);
+  color: color-mix(in srgb, var(--speaker-color) 75%, var(--ink-mix));
 }
 
 .past-answer {
@@ -1671,7 +1912,7 @@ button.prompt-button.primary {
 
 .current-card {
   margin-top: 6px;
-  box-shadow: 0 4px 0 var(--border), 0 10px 24px rgb(15 42 68 / 0.08);
+  box-shadow: 0 4px 0 var(--border), 0 10px 24px color-mix(in srgb, var(--shadow) 8%, transparent);
   view-transition-class: thread-line;
 }
 
@@ -1807,7 +2048,7 @@ mark.missed {
 }
 
 .star.earned {
-  color: #f2b100;
+  color: var(--stars);
   animation: star-pop 0.45s var(--star-delay) cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 
@@ -1846,7 +2087,7 @@ mark.missed {
 
 @keyframes glow {
   40% {
-    box-shadow: 0 0 0 6px #ffe48a, 0 0 28px 8px #ffe48a;
+    box-shadow: 0 0 0 6px var(--glow), 0 0 28px 8px var(--glow);
   }
 }
 
@@ -2050,7 +2291,6 @@ mark.missed {
   .current-card.celebrate .result,
   .hint,
   .skip-all-confirm,
-  .auto-play-offer,
   .star.earned,
   .results {
     animation: none;
@@ -2096,7 +2336,7 @@ mark.missed {
   background: var(--partial-bg);
   color: var(--partial);
   font-weight: 700;
-  box-shadow: 0 6px 20px rgb(15 42 68 / 20%);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--shadow) 20%, transparent);
   transform: translateX(-50%);
   animation: slow-down-in 0.25s ease-out;
 }
@@ -2119,7 +2359,7 @@ mark.missed {
 }
 
 .slow-down-close:hover {
-  background: rgb(138 75 0 / 12%);
+  background: color-mix(in srgb, var(--partial) 12%, transparent);
 }
 
 @keyframes slow-down-in {

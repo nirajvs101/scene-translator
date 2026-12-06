@@ -4,10 +4,23 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Scene Translator</title>
+    <meta name="description" content="Practice a language with real dialogue: translate each line of a scene or YouTube clip and see how close you get." />
+    <meta name="theme-color" content="#185fa5" />
+    <link rel="icon" href="icon.svg?v=20390a86" type="image/svg+xml" />
+    <link rel="icon" href="icon-192.png?v=dd709ca7" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3c557b0d" />
+    <link rel="manifest" href="manifest.webmanifest?v=950b0c82" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Scene Translator" />
+    <meta property="og:description" content="Translate real dialogue line by line and see how close you get." />
+    <meta property="og:url" content="https://nirajvs101.github.io/scene-translator/" />
+    <meta property="og:image" content="https://nirajvs101.github.io/scene-translator/preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="settings.js?v=d2b5569e"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=d2c572ca" />
+    <link rel="stylesheet" href="style.css?v=472a3e09" />
   </head>
   <body>
     <header class="top-bar">
@@ -17,11 +30,52 @@
           <button type="button" data-page="practice" class="current" aria-pressed="true"><span aria-hidden="true">📝</span>Practice</button>
           <button type="button" data-page="progress" aria-pressed="false"><span aria-hidden="true">📈</span>Progress</button>
         </nav>
-        <button type="button" id="sync-open" class="sync-open" aria-haspopup="dialog">🔗 Sync</button>
+        <div class="top-bar-actions">
+          <button type="button" id="sync-open" class="sync-open" aria-haspopup="dialog">🔗 Sync</button>
+          <button type="button" id="settings-open" class="settings-open" aria-haspopup="dialog" aria-label="Settings" title="Settings">⚙️</button>
+        </div>
       </div>
+      <button type="button" id="jump-to-scene" class="jump-to-scene" aria-label="Jump to the scene" title="Jump to the scene (drag to move this button)" hidden>⬇ Scene</button>
     </header>
 
-    <dialog id="sync-dialog" class="sync-dialog" aria-labelledby="sync-title">
+    <dialog id="settings-dialog" class="app-dialog" aria-labelledby="settings-title">
+      <h2 id="settings-title">⚙️ Settings</h2>
+      <form id="display-settings" class="display-settings">
+        <fieldset class="option-group">
+          <legend>Appearance</legend>
+          <div class="option-pills">
+            <label class="option-pill"><input type="radio" name="theme" value="auto" /><span>Auto</span></label>
+            <label class="option-pill"><input type="radio" name="theme" value="light" /><span>☀️ Light</span></label>
+            <label class="option-pill"><input type="radio" name="theme" value="dark" /><span>🌙 Dark</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="option-group">
+          <legend>Text size</legend>
+          <div class="option-pills text-size-pills">
+            <label class="option-pill"><input type="radio" name="textSize" value="small" /><span class="size-small">A</span></label>
+            <label class="option-pill"><input type="radio" name="textSize" value="normal" /><span class="size-normal">A</span></label>
+            <label class="option-pill"><input type="radio" name="textSize" value="large" /><span class="size-large">A</span></label>
+            <label class="option-pill"><input type="radio" name="textSize" value="larger" /><span class="size-larger">A</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="option-group">
+          <legend>High contrast</legend>
+          <div class="option-pills">
+            <label class="option-pill"><input type="radio" name="contrast" value="auto" /><span>Auto</span></label>
+            <label class="option-pill"><input type="radio" name="contrast" value="off" /><span>Off</span></label>
+            <label class="option-pill"><input type="radio" name="contrast" value="on" /><span>On</span></label>
+          </div>
+        </fieldset>
+        <label class="settings-check"><input type="checkbox" name="background" /> Show the "hello" background</label>
+      </form>
+      <p class="settings-hint">Auto follows your device's own settings.</p>
+      <h3 id="shortcuts-title" class="shortcuts-title">⌨️ Keyboard shortcuts</h3>
+      <p class="settings-hint">Enter checks your answer. The keys below work outside the answer box (press Esc to leave it).</p>
+      <ul id="shortcut-list" class="shortcut-list"></ul>
+      <button type="button" id="settings-close" class="sync-close">Close</button>
+    </dialog>
+
+    <dialog id="sync-dialog" class="app-dialog" aria-labelledby="sync-title">
       <h2 id="sync-title">🔗 Sync your devices</h2>
       <div id="sync-off">
         <button type="button" id="sync-start" class="primary">Start sync</button>
@@ -216,11 +270,6 @@
               <input type="checkbox" role="switch" id="play-translations" class="switch" />
             </label>
             <label class="setting-row">
-              <span class="setting-icon" aria-hidden="true">🔊</span>
-              <span class="setting-text">Read each line aloud as it appears</span>
-              <input type="checkbox" role="switch" id="auto-play" class="switch" />
-            </label>
-            <label class="setting-row">
               <span class="setting-icon" aria-hidden="true">🔔</span>
               <span class="setting-text">Sound effects<small>A chime for 5 stars or a new best</small></span>
               <input type="checkbox" role="switch" id="sound-effects" class="switch" checked />
@@ -249,11 +298,6 @@
         </div>
         <div id="progress-bar" class="progress-bar" role="progressbar" aria-label="Lines finished" aria-valuemin="0">
           <span id="progress-fill"></span>
-        </div>
-        <div id="auto-play-offer" class="auto-play-offer" hidden>
-          <p>🔊 Want each line read aloud as you go?</p>
-          <button type="button" id="auto-play-yes" class="primary">Yes, read aloud</button>
-          <button type="button" id="auto-play-no">No thanks</button>
         </div>
         <ol id="dialogue" class="dialogue thread"></ol>
       </section>
@@ -344,11 +388,12 @@
     <script src="word-of-the-day.js?v=8802265b"></script>
     <script src="streak.js?v=bb41dd19"></script>
     <script src="celebrate.js?v=2b96e805"></script>
-    <script src="practice.js?v=d94eb446"></script>
+    <script src="practice.js?v=aea9e9f8"></script>
     <script src="progress.js?v=86c268a7"></script>
     <script src="review.js?v=859a8941"></script>
     <script src="sync-merge.js?v=698900c1"></script>
     <script src="sync.js?v=e0985b01"></script>
-    <script src="app.js?v=7709fb6a"></script>
+    <script src="shortcuts.js?v=d876729d"></script>
+    <script src="app.js?v=2ffbf611"></script>
   </body>
 </html>
