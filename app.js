@@ -497,6 +497,11 @@ function showScene(notice = "") {
   document.getElementById("clip-languages").textContent =
     `The video should be in ${languageName(fromLanguage)}, and you'll translate it into ${languageName(toLanguage)}. To use others, change From and To at the top first.`;
   showClipVideo(scene.video);
+  // Play scene plays one scene's dialogue or clip; a review round mixes scenes.
+  document.getElementById("play-scene").hidden = Boolean(scene.review);
+  if (typeof renderReviewButton === "function") {
+    renderReviewButton();
+  }
   // A clip is heard in the video, so the offer to read lines aloud doesn't apply.
   document.getElementById("auto-play-offer").hidden = Boolean(scene.video) || loadAutoPlayChoice() !== null;
   markChosenScene();
@@ -1048,6 +1053,9 @@ if (typeof setUpPageSwitch === "function") {
 }
 if (typeof setUpSync === "function") {
   setUpSync();
+}
+if (typeof setUpReview === "function") {
+  setUpReview();
 }
 renderScenePicker();
 setLanguages(fromLanguage, toLanguage);

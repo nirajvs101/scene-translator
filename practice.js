@@ -37,6 +37,18 @@ function currentRun() {
   return runsByPair[key];
 }
 
+// The video a line plays in: its scene's, or, in a review round, which mixes
+// lines from several scenes, the one it came from (none for a text scene).
+function lineVideo(line) {
+  return line.video || scene.video;
+}
+
+// Clip scenes, and review rounds, which can mix in clip lines, keep the
+// line being translated right under the video, finished ones below.
+function isNewestFirst() {
+  return Boolean(scene.video || scene.review);
+}
+
 function hintsUsedIn(run) {
   return run.hints.reduce((sum, count) => sum + (count || 0), 0) + run.revealed.filter(Boolean).length;
 }
@@ -475,7 +487,7 @@ function renderCurrentCard(line, index, run) {
     }
   });
 
-  const original = scene.video ? renderClipControls(line, index, run) : renderOriginal(line, status);
+  const original = lineVideo(line) ? renderClipControls(line, index, run) : renderOriginal(line, status);
   item.append(name, original, answerRow, hint, status, feedback, actions);
   return item;
 }
@@ -498,7 +510,7 @@ function playClipLine(line, { withLeadIn }) {
     to: line.end,
     turnAt: line.start,
     // Clips imported through the Gemini chat have rougher times, so a bigger cushion.
-    padding: scene.video.padding ?? CLIP_PADDING_SECONDS,
+    padding: lineVideo(line).padding ?? CLIP_PADDING_SECONDS,
     // Scenes saved before these limits existed play with the full cushion.
     notBefore: line.notBefore,
     notAfter: line.notAfter,
@@ -624,12 +636,16 @@ function renderDialogue() {
   // A clip's line is heard in its video, so the line being translated sits
   // right under the video with finished ones below it, newest first, and the
   // video never scrolls away. Other scenes read top to bottom like a chat.
-  if (scene.video) {
+  if (isNewestFirst()) {
     list.append(...current, ...pastLines.reverse());
   } else {
     list.append(...pastLines, ...current);
   }
-  list.classList.toggle("newest-first", Boolean(scene.video));
+  list.classList.toggle("newest-first", isNewestFirst());
+  // A review round shows the video of the line being translated, if it has one.
+  if (scene.review) {
+    showClipVideo(allDone ? null : scene.lines[run.index].video);
+  }
   document.getElementById("results").hidden = !allDone;
   document.getElementById("skip-all-button").hidden = allDone;
   closeSkipAllConfirm();
@@ -836,8 +852,9 @@ async function goToNextLine() {
     }
     const behavior = prefersReducedMotion.matches ? "auto" : "smooth";
     // In a clip, keep the video in view: the new card is right under it.
-    const showFrom = scene.video ? document.getElementById("clip-video") : next;
-    showFrom.scrollIntoView({ behavior, block: scene.video ? "start" : "nearest" });
+    const hasVideo = Boolean(lineVideo(scene.lines[currentRun().index]));
+    const showFrom = hasVideo ? document.getElementById("clip-video") : next;
+    showFrom.scrollIntoView({ behavior, block: hasVideo ? "start" : "nearest" });
     next.querySelector("textarea").focus({ preventScroll: true });
     autoPlayCurrentLine();
   } else {
@@ -874,11 +891,15 @@ function autoPlayCurrentLine() {
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
     return;
   }
-  if (scene.video) {
-    const run = currentRun();
-    if (run.index < scene.lines.length && !isFinished(run.results[run.index])) {
-      playClipLine(scene.lines[run.index], { withLeadIn: true });
+  const run = currentRun();
+  const currentLine = scene.lines[run.index];
+  if (currentLine && lineVideo(currentLine)) {
+    if (!isFinished(run.results[run.index])) {
+      playClipLine(currentLine, { withLeadIn: true });
     }
+    return;
+  }
+  if (scene.video) {
     return;
   }
   if (!document.getElementById("auto-play").checked) {

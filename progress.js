@@ -6,8 +6,8 @@
 // A saved run: { id, sceneId, title, from, to, practice, started, updated,
 // day, scores, finished, stars }. scores[i] is line i's score (0–1) once
 // checked, "skip" if skipped, or null if not reached yet. practice is true
-// for a weak-lines round, which counts toward the totals but not toward the
-// scene's own scores.
+// for a weak-lines or review round, which counts toward the totals but not
+// toward the scene's own scores; review is true for a review round (review.js).
 
 const HISTORY_KEY = "scene-translator-history";
 const MAX_HISTORY_RUNS = 300;
@@ -51,6 +51,9 @@ function saveHistory(runs) {
   // Sends it to synced devices (sync.js); an older cached page without it skips this.
   if (typeof scheduleSync === "function") {
     scheduleSync();
+  }
+  if (typeof renderReviewButton === "function") {
+    renderReviewButton();
   }
 }
 
@@ -102,7 +105,7 @@ function recordRunProgress() {
   run.historyId = run.historyId || `${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`;
   run.historyStarted = run.historyStarted || now.getTime();
   const whole = scene.practiceOf || scene;
-  const entry = historyEntryFor(results, {
+  const details = {
     id: run.historyId,
     sceneId: whole.id,
     title: whole.title.en || Object.values(whole.title)[0],
@@ -112,8 +115,11 @@ function recordRunProgress() {
     started: run.historyStarted,
     now,
     hintsUsed: hintsUsedIn(run),
-  });
-  saveHistory([...loadHistory().filter((saved) => saved.id !== entry.id), entry]);
+  };
+  // A review round mixes scenes, so each scene gets its own entry (review.js).
+  const entries = scene.review ? reviewHistoryEntries(results, details) : [historyEntryFor(results, details)];
+  const ids = new Set(entries.map((entry) => entry.id));
+  saveHistory([...loadHistory().filter((saved) => !ids.has(saved.id)), ...entries]);
 }
 
 // Weeks start on Monday. Day numbers count from Thursday, January 1, 1970.
@@ -143,10 +149,12 @@ function summarizeHistory(runs, today, bestStars = {}) {
   const scenes = new Map();
   for (const run of sorted) {
     const key = `${run.sceneId}:${run.from}-${run.to}`;
-    const entry = scenes.get(key) || { key, sceneId: run.sceneId, title: run.title, from: run.from, to: run.to, trend: [], practiceRounds: 0, latest: null };
+    const entry = scenes.get(key) || { key, sceneId: run.sceneId, title: run.title, from: run.from, to: run.to, trend: [], practiceRounds: 0, reviewRounds: 0, latest: null };
     entry.title = run.title;
     entry.updated = run.updated;
-    if (run.practice) {
+    if (run.review) {
+      entry.reviewRounds += 1;
+    } else if (run.practice) {
       entry.practiceRounds += 1;
     } else {
       if (run.finished) {
@@ -171,7 +179,7 @@ function summarizeHistory(runs, today, bestStars = {}) {
       .sort((first, second) => second.lines - first.lines),
     scenes: [...scenes.values()]
       .sort((first, second) => second.updated - first.updated)
-      .map(({ key, sceneId, title, from, to, trend, practiceRounds, latest }) => {
+      .map(({ key, sceneId, title, from, to, trend, practiceRounds, reviewRounds, latest }) => {
         const savedBest = bestStars[key];
         const bestFromRuns = Math.max(0, ...sorted.filter((run) => `${run.sceneId}:${run.from}-${run.to}` === key).map((run) => run.stars));
         const unfinished = latest && !latest.finished
@@ -186,6 +194,7 @@ function summarizeHistory(runs, today, bestStars = {}) {
           trend: trend.slice(-HISTORY_TREND_SHOWN),
           finishedCount: trend.length,
           practiceRounds,
+          reviewRounds,
           unfinished,
         };
       }),
@@ -289,6 +298,9 @@ function renderHistoryScenes(scenes) {
       if (entry.practiceRounds > 0) {
         details.append(historyElement("span", "history-row-detail", `🔁 ${entry.practiceRounds} weak-line ${entry.practiceRounds === 1 ? "round" : "rounds"}`));
       }
+      if (entry.reviewRounds > 0) {
+        details.append(historyElement("span", "history-row-detail", `📚 Reviewed ${entry.reviewRounds} ${entry.reviewRounds === 1 ? "time" : "times"}`));
+      }
       item.append(details);
       return item;
     }),
@@ -304,7 +316,7 @@ function scenesFromBeforeTracking(trackedScenes, bestStars, allScenes) {
     if (!found || tracked.has(key) || !Number.isInteger(stars) || stars < 1 || stars > 5) {
       return [];
     }
-    return [{ sceneId: found.id, title: found.title.en || Object.values(found.title)[0], from: match[2], to: match[3], bestStars: stars, trend: [], finishedCount: 0, practiceRounds: 0, unfinished: null }];
+    return [{ sceneId: found.id, title: found.title.en || Object.values(found.title)[0], from: match[2], to: match[3], bestStars: stars, trend: [], finishedCount: 0, practiceRounds: 0, reviewRounds: 0, unfinished: null }];
   });
 }
 
