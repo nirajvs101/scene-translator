@@ -20,6 +20,10 @@ function saveStreak(streak) {
   } catch {
     // Private windows can refuse; the streak still shows until the page closes.
   }
+  // Sends it to synced devices (sync.js); an older cached page without it skips this.
+  if (typeof scheduleSync === "function") {
+    scheduleSync();
+  }
 }
 
 // The streak after practicing on `day`: practicing twice in a day counts

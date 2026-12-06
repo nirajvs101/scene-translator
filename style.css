@@ -86,7 +86,7 @@ main {
 }
 
 .top-bar h1 {
-  margin: 0;
+  margin: 0 auto 0 0;
   padding-block: 4px;
   font: 600 1.6rem/1.2 var(--display-font);
 }
@@ -127,9 +127,110 @@ main {
   outline-offset: 2px;
 }
 
+/* 🔗 Sync, beside the switch; it says "Synced" once this device is synced. */
+.top-bar .sync-open {
+  padding: 7px 14px;
+  font: 600 1rem var(--display-font);
+  color: #fff;
+  background: transparent;
+  border: 2px solid rgb(255 255 255 / 60%);
+  border-radius: 999px;
+}
+
+.top-bar .sync-open:hover {
+  background: rgb(255 255 255 / 15%);
+  border-color: #fff;
+}
+
+.top-bar .sync-open.synced {
+  color: var(--accent-edge);
+  background: var(--good-bg);
+  border-color: var(--good-bg);
+}
+
+.sync-dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: 20px;
+  color: var(--text);
+  background: var(--card);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgb(12 68 124 / 30%);
+}
+
+.sync-dialog::backdrop {
+  background: rgb(12 42 68 / 45%);
+}
+
+.sync-dialog h2 {
+  margin: 0 0 8px;
+  font: 600 1.4rem var(--display-font);
+  color: var(--accent-edge);
+}
+
+.sync-dialog p {
+  margin: 0 0 12px;
+}
+
+.sync-dialog .sync-step {
+  display: block;
+  margin: 16px 0 6px;
+  font: 600 1rem var(--display-font);
+  color: var(--accent-edge);
+}
+
+.sync-join-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sync-join-row input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 10px 12px;
+  font: inherit;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+}
+
+.sync-code {
+  padding: 10px;
+  font: 600 1.4rem var(--display-font);
+  text-align: center;
+  color: var(--accent-edge);
+  background: var(--accent-soft);
+  border-radius: 12px;
+  user-select: all;
+}
+
+.sync-dialog .sync-note {
+  margin-top: 16px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.sync-status {
+  font-weight: 700;
+  color: var(--good);
+}
+
+.sync-status:empty {
+  display: none;
+}
+
+.sync-status.sync-problem {
+  color: var(--off);
+}
+
+.sync-close {
+  width: 100%;
+}
+
 @media (max-width: 520px) {
   .page-switch {
     flex: 1 1 100%;
+    order: 3;
     margin-bottom: 4px;
   }
 

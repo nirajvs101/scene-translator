@@ -979,6 +979,9 @@ function deleteChosenScene() {
   const removedTitle = sceneToDelete.title.en;
   const wasOpen = sceneToDelete === scene;
   SCENES.splice(SCENES.indexOf(sceneToDelete), 1);
+  if (typeof recordDeletedScene === "function") {
+    recordDeletedScene(sceneToDelete.id);
+  }
   saveCustomScenes(SCENES.filter((option) => option.languages));
   keepSceneToDelete();
   renderScenePicker();
@@ -1042,6 +1045,9 @@ setUpWordOfTheDaySpeech();
 setUpStreak();
 if (typeof setUpPageSwitch === "function") {
   setUpPageSwitch();
+}
+if (typeof setUpSync === "function") {
+  setUpSync();
 }
 renderScenePicker();
 setLanguages(fromLanguage, toLanguage);

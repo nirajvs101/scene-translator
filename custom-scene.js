@@ -197,6 +197,10 @@ function loadCustomScenes() {
 function saveCustomScenes(scenes) {
   try {
     localStorage.setItem(CUSTOM_SCENES_KEY, JSON.stringify(scenes));
+  // Sends it to synced devices (sync.js); an older cached page without it skips this.
+  if (typeof scheduleSync === "function") {
+    scheduleSync();
+  }
     return true;
   } catch {
     return false;

@@ -48,6 +48,10 @@ function saveHistory(runs) {
   } catch {
     // Private windows can refuse; practicing still works, just untracked.
   }
+  // Sends it to synced devices (sync.js); an older cached page without it skips this.
+  if (typeof scheduleSync === "function") {
+    scheduleSync();
+  }
 }
 
 const checkedScores = (scores) => scores.filter(Number.isFinite);
@@ -331,6 +335,10 @@ function showPage(name) {
     stopScenePlayback();
     stopClipPlayback();
     renderProgressPage();
+    // Catches up with synced devices; the page redraws when their data arrives.
+    if (typeof syncNow === "function") {
+      syncNow();
+    }
   }
   document.getElementById("practice-page").hidden = showingProgress;
   document.getElementById("progress-page").hidden = !showingProgress;

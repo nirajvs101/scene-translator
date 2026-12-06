@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=3c5fc356" />
+    <link rel="stylesheet" href="style.css?v=391ba1ec" />
   </head>
   <body>
     <header class="top-bar">
@@ -17,8 +17,33 @@
           <button type="button" data-page="practice" class="current" aria-pressed="true"><span aria-hidden="true">📝</span>Practice</button>
           <button type="button" data-page="progress" aria-pressed="false"><span aria-hidden="true">📈</span>Progress</button>
         </nav>
+        <button type="button" id="sync-open" class="sync-open" aria-haspopup="dialog">🔗 Sync</button>
       </div>
     </header>
+
+    <dialog id="sync-dialog" class="sync-dialog" aria-labelledby="sync-title">
+      <h2 id="sync-title">🔗 Sync your devices</h2>
+      <div id="sync-off">
+        <p>Keep your progress, stars, and your own scenes and clips the same on your phone and laptop.</p>
+        <p class="sync-step">On your first device</p>
+        <button type="button" id="sync-start" class="primary">Get a sync code</button>
+        <form id="sync-join-form" class="sync-join">
+          <label class="sync-step" for="sync-code-input">On your other devices, enter that code</label>
+          <div class="sync-join-row">
+            <input type="text" id="sync-code-input" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="river-tiger-lamp-427" />
+            <button type="submit" id="sync-join" class="primary">Connect</button>
+          </div>
+        </form>
+      </div>
+      <div id="sync-on" hidden>
+        <p>This device is synced. To add another device, open Scene Translator there, tap 🔗 Sync, and enter:</p>
+        <p id="sync-code-shown" class="sync-code"></p>
+        <button type="button" id="sync-stop">Stop syncing on this device</button>
+      </div>
+      <p class="sync-note">Anyone with your code can see and change what's synced, so only enter it on your own devices.</p>
+      <p id="sync-status" class="sync-status" role="status"></p>
+      <button type="button" id="sync-close" class="sync-close">Close</button>
+    </dialog>
 
     <main id="practice-page">
       <p class="tagline">Jump into a conversation, translate each line, and see how close you get.</p>
@@ -311,17 +336,19 @@
     <script src="punctuation.js?v=6aaecef2"></script>
     <script src="language-picker.js?v=31193603"></script>
     <script src="scene-search.js?v=3e889582"></script>
-    <script src="custom-scene.js?v=9a2272c4"></script>
+    <script src="custom-scene.js?v=98e0ed40"></script>
     <script src="clip-scene.js?v=1e8e000e"></script>
     <script src="ai-voices.js?v=d98d6ba9"></script>
     <script src="speak.js?v=7a1449b4"></script>
     <script src="ai-grader.js?v=fb23023f"></script>
     <script src="greeting-wall.js?v=318cf35c"></script>
     <script src="word-of-the-day.js?v=8802265b"></script>
-    <script src="streak.js?v=9e073081"></script>
+    <script src="streak.js?v=bb41dd19"></script>
     <script src="celebrate.js?v=2b96e805"></script>
-    <script src="practice.js?v=b50a7851"></script>
-    <script src="progress.js?v=3dd380da"></script>
-    <script src="app.js?v=f4dd9c64"></script>
+    <script src="practice.js?v=164eb7e3"></script>
+    <script src="progress.js?v=143e3dcf"></script>
+    <script src="sync-merge.js?v=698900c1"></script>
+    <script src="sync.js?v=bc02ea5b"></script>
+    <script src="app.js?v=79600129"></script>
   </body>
 </html>

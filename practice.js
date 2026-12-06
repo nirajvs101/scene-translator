@@ -1074,6 +1074,10 @@ function saveBestStars(stars) {
   } catch {
     // The stars still show until the page closes.
   }
+  // Sends it to synced devices (sync.js); an older cached page without it skips this.
+  if (typeof scheduleSync === "function") {
+    scheduleSync();
+  }
 }
 
 function starText(count) {
