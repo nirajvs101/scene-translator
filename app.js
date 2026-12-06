@@ -1060,5 +1060,9 @@ if (typeof setUpDisplaySettings === "function") {
 if (typeof setUpShortcuts === "function") {
   setUpShortcuts();
 }
+// Last, so the page it points at is all drawn.
+if (typeof setUpTour === "function") {
+  setUpTour();
+}
 renderScenePicker();
 setLanguages(fromLanguage, toLanguage);

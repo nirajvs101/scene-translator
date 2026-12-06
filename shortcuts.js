@@ -58,7 +58,8 @@ function isTyping(target) {
 }
 
 function handleShortcut(event) {
-  if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) {
+  const touring = typeof isTourOpen === "function" && isTourOpen();
+  if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target) || touring) {
     return;
   }
   const shortcut = KEYBOARD_SHORTCUTS.find((option) => option.key === event.key.toLowerCase() || option.key === event.key);

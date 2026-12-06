@@ -2374,3 +2374,116 @@ mark.missed {
     animation: none;
   }
 }
+
+/* --- The welcome tour (tour.js) --- */
+
+/* Dims the page except a rounded hole around the part being described. */
+.tour-spotlight {
+  position: fixed;
+  z-index: 30;
+  border-radius: 20px;
+  outline: 3px solid var(--accent);
+  box-shadow: 0 0 0 9999px color-mix(in srgb, var(--shadow) 45%, transparent);
+  pointer-events: none;
+  transition: top 0.25s, left 0.25s, width 0.25s, height 0.25s;
+}
+
+/* A speech bubble like the cards, pointing at that part. */
+.tour-bubble {
+  position: fixed;
+  z-index: 31;
+  width: min(340px, calc(100vw - 24px));
+  padding: 16px 18px 14px;
+  color: var(--text);
+  background: var(--card);
+  border: 2px solid var(--accent);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--shadow) 35%, transparent);
+  animation: card-enter 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tour-arrow {
+  position: absolute;
+  top: -10px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  background: var(--card);
+  border-top: 2px solid var(--accent);
+  border-left: 2px solid var(--accent);
+  transform: rotate(45deg);
+}
+
+.tour-above .tour-arrow {
+  top: auto;
+  bottom: -10px;
+  transform: rotate(225deg);
+}
+
+.tour-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+
+.tour-close:hover {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
+.tour-close:active {
+  transform: none;
+  margin: 0;
+}
+
+.tour-count {
+  margin: 0;
+  font: 600 0.8rem var(--display-font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tour-title {
+  margin: 2px 32px 4px 0;
+  font: 600 1.25rem var(--display-font);
+  color: var(--accent-edge);
+}
+
+.tour-text {
+  margin: 0 0 12px;
+}
+
+.tour-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tour-buttons [hidden] {
+  display: none;
+}
+
+.tour-again {
+  width: 100%;
+  margin: 4px 0 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-bubble {
+    animation: none;
+  }
+
+  .tour-spotlight {
+    transition: none;
+  }
+}
