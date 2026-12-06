@@ -652,6 +652,27 @@ main {
   letter-spacing: 1px;
 }
 
+.history-word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--accent-soft);
+}
+
+.history-word:first-child {
+  border-top: 0;
+}
+
+.history-word b {
+  font-size: 1.1rem;
+}
+
+.practice-words {
+  margin-top: 12px;
+}
+
 .history-trend {
   font-weight: 700;
   color: var(--good);

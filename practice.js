@@ -220,6 +220,23 @@ function matchesShownAnswer(line, answer) {
   return compareLine(answer, line, toLanguage).closest.score === 1;
 }
 
+// The answer's words split into missed and right, lowercased, from the
+// accepted answer it's closest to. Languages compared letter by letter
+// (Chinese, Japanese) have no words to list.
+function wordsOfAnswer(line, attempt) {
+  if (LANGUAGES[toLanguage].byCharacter) {
+    return null;
+  }
+  const words = { missed: [], right: [] };
+  for (const piece of compareLine(attempt, line, toLanguage).closest.pieces) {
+    const word = piece.text.replace(/[^\p{L}\p{M}\p{N}'’-]/gu, "").toLowerCase();
+    if (word !== "") {
+      words[piece.missed ? "missed" : "right"].push(word);
+    }
+  }
+  return words;
+}
+
 function missedWords(line, attempt) {
   return compareLine(attempt, line, toLanguage)
     .closest.pieces.filter((piece) => piece.missed)
@@ -783,7 +800,10 @@ async function checkCurrentLine(input, status) {
   const previousChecks = run.results[index] ? run.results[index].checks : 0;
   const checks = grading.aiUnavailable || grading.untranslated ? previousChecks : previousChecks + 1;
   const done = score >= GREAT_SCORE || checks >= MAX_CHECKS;
-  run.results[index] = { status: done ? "checked" : "trying", score, checks, ...grading };
+  // Which words of the accepted answer were missed and which were right,
+  // for "Words you keep missing" on the Progress page (missed-words.js).
+  const words = grading.graderNote || grading.untranslated ? null : wordsOfAnswer(line, answer);
+  run.results[index] = { status: done ? "checked" : "trying", score, checks, ...grading, ...(words && { words }) };
   refreshCurrentCard({ focus: done ? "next" : "answer" });
   if (score >= GREAT_SCORE) {
     celebrateLine(currentCard());

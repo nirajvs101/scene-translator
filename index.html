@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=a146075e" />
+    <link rel="stylesheet" href="style.css?v=545f8e2b" />
   </head>
   <body>
     <header class="top-bar">
@@ -359,6 +359,13 @@
           <p class="history-note">The lines you checked each week, over the last 8 weeks.</p>
           <ol id="history-weeks" class="history-weeks"></ol>
         </section>
+        <section id="history-words-section" class="card" aria-labelledby="history-words-title">
+          <h3 id="history-words-title">Words you keep missing</h3>
+          <p class="history-note"><span id="history-words-pair"></span>. A word leaves the list once you get it right twice.</p>
+          <p id="history-words-empty" class="history-note" hidden>No missed words yet. As you check lines, the words you leave out show up here.</p>
+          <ul id="history-words" class="history-list"></ul>
+          <button type="button" id="practice-words" class="primary practice-words"></button>
+        </section>
         <section id="history-pairs-section" class="card" aria-labelledby="history-pairs-title">
           <h3 id="history-pairs-title">By language pair</h3>
           <ul id="history-pairs" class="history-list"></ul>
@@ -389,13 +396,14 @@
     <script src="word-of-the-day.js?v=8802265b"></script>
     <script src="streak.js?v=bb41dd19"></script>
     <script src="celebrate.js?v=2b96e805"></script>
-    <script src="practice.js?v=aea9e9f8"></script>
-    <script src="progress.js?v=86c268a7"></script>
-    <script src="review.js?v=859a8941"></script>
+    <script src="practice.js?v=470bf2ab"></script>
+    <script src="progress.js?v=d81213ca"></script>
+    <script src="review.js?v=a0fb5ad6"></script>
+    <script src="missed-words.js?v=7a358e7e"></script>
     <script src="sync-merge.js?v=698900c1"></script>
     <script src="sync.js?v=e0985b01"></script>
     <script src="shortcuts.js?v=b3e125f9"></script>
     <script src="tour.js?v=6aced363"></script>
-    <script src="app.js?v=c0429720"></script>
+    <script src="app.js?v=774587c9"></script>
   </body>
 </html>

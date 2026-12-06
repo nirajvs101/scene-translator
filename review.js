@@ -53,7 +53,7 @@ function reviewQueue(runs, today, from, to) {
 // A round of the due lines whose scenes are still here (a deleted scene's
 // lines are left out). Each line keeps where it came from, its own video
 // if it's from a clip, and its last score, for the before → after results.
-function reviewSceneFor(entries, runs, returnTo) {
+function reviewSceneFor(entries, runs, returnTo, { title, description } = {}) {
   const speakers = {};
   const lines = [];
   for (const entry of entries) {
@@ -82,8 +82,10 @@ function reviewSceneFor(entries, runs, returnTo) {
   return {
     id: `review:${Date.now()}`,
     languages: [fromLanguage, toLanguage],
-    title: { en: "🔁 Review" },
-    description: `${lines.length} ${lines.length === 1 ? "line" : "lines"} you missed before, from ${sceneCount} ${sceneCount === 1 ? "scene" : "scenes"}. Get one right and it waits longer before coming back; miss it and it's back tomorrow.`,
+    title: { en: title || "🔁 Review" },
+    description:
+      description ||
+      `${lines.length} ${lines.length === 1 ? "line" : "lines"} you missed before, from ${sceneCount} ${sceneCount === 1 ? "scene" : "scenes"}. Get one right and it waits longer before coming back; miss it and it's back tomorrow.`,
     speakers,
     lines,
     review: true,

@@ -1054,6 +1054,9 @@ if (typeof setUpSync === "function") {
 if (typeof setUpReview === "function") {
   setUpReview();
 }
+if (typeof setUpMissedWords === "function") {
+  setUpMissedWords();
+}
 if (typeof setUpDisplaySettings === "function") {
   setUpDisplaySettings();
 }

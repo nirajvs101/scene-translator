@@ -77,6 +77,13 @@ function historyEntryFor(results, { id, sceneId, title, from, to, practice, star
     return result.status === "skipped" ? "skip" : result.score;
   });
   const finished = scores.every((score) => score !== null);
+  // Each checked line's missed and right words (missed-words.js), by line number.
+  const words = {};
+  results.forEach((result, index) => {
+    if (result && result.status === "checked" && result.words) {
+      words[index] = result.words;
+    }
+  });
   return {
     id,
     sceneId,
@@ -90,6 +97,7 @@ function historyEntryFor(results, { id, sceneId, title, from, to, practice, star
     scores,
     finished,
     stars: finished && !practice ? starsFor(runAverage(scores), hintsUsed) : 0,
+    ...(Object.keys(words).length > 0 && { words }),
   };
 }
 
@@ -335,6 +343,9 @@ function renderProgressPage() {
   renderHistoryPairs(summary.pairs);
   document.getElementById("history-pairs-section").hidden = summary.pairs.length === 0;
   renderHistoryScenes(scenes);
+  if (typeof renderMissedWords === "function") {
+    renderMissedWords();
+  }
 }
 
 // The Practice | Progress switch in the top bar. Practice is the page as it
