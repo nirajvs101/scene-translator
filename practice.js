@@ -37,6 +37,37 @@ function currentRun() {
   return runsByPair[key];
 }
 
+// Who says a line and the lines just before and after it, in the original
+// language ("Waiter: ¿Algo más?"), so the AI grader can tell who or what a
+// line means when it leaves that out. A review or weak-lines round takes
+// them from the line's own scene, not from the mixed round.
+function lineContext(line, index) {
+  let source = scene;
+  let at = index;
+  if (line.reviewOf) {
+    source = SCENES.find((option) => option.id === line.reviewOf.sceneId);
+    at = line.reviewOf.index;
+  } else if (scene.practiceOf && Number.isInteger(line.originalIndex)) {
+    source = scene.practiceOf;
+    at = line.originalIndex;
+  } else if (scene.practiceOf) {
+    return null;
+  }
+  if (!source) {
+    return null;
+  }
+  const named = namedForFromLanguage(source);
+  const said = (neighbor) => {
+    const text = neighbor && neighbor.text[fromLanguage] && neighbor.text[fromLanguage][0];
+    return text ? `${named.speakers[neighbor.speaker].name}: ${text}` : "";
+  };
+  return {
+    speaker: named.speakers[named.lines[at].speaker].name,
+    before: said(named.lines[at - 1]),
+    after: said(named.lines[at + 1]),
+  };
+}
+
 // The video a line plays in: its scene's, or, in a review round, which mixes
 // lines from several scenes, the one it came from (none for a text scene).
 function lineVideo(line) {
@@ -751,7 +782,9 @@ async function checkCurrentLine(input, status) {
     score = 1;
   }
   const request =
-    !graderNote && !untranslated && !recommended && aiGradingAvailable() ? gradeRequestFor(line, answer, fromLanguage, toLanguage) : null;
+    !graderNote && !untranslated && !recommended && aiGradingAvailable()
+      ? gradeRequestFor(line, answer, fromLanguage, toLanguage, lineContext(line, index))
+      : null;
   if (request) {
     gradingInProgress = true;
     showCheckingState();
@@ -1147,7 +1180,12 @@ function weakLinesScene(fromScene, run) {
     id: `${whole.id}:weak-lines:${Date.now()}`,
     title: Object.fromEntries(Object.entries(whole.title).map(([code, title]) => [code, `${title} · weak lines`])),
     description: `Practicing the ${count} ${count === 1 ? "line" : "lines"} you scored under 75%. The whole scene's stars stay as they were.`,
-    lines: indexes.map((index) => ({ ...fromScene.lines[index], scoreBefore: run.results[index].score })),
+    lines: indexes.map((index) => ({
+      ...fromScene.lines[index],
+      scoreBefore: run.results[index].score,
+      // Where it sits in the whole scene, for the grader's context (lineContext).
+      originalIndex: fromScene.practiceOf ? fromScene.lines[index].originalIndex : index,
+    })),
     practiceOf: whole,
   };
 }

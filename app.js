@@ -828,7 +828,7 @@ async function startClipImport() {
   const watchingMessage = "⏳ Watching the clip and writing down who says what. This takes a minute or two…";
   message.textContent = watchingMessage;
   try {
-    const result = await importClipWithRetries(
+    const result = await importLongClip(
       request,
       (seconds) => {
         message.textContent = `⏳ Google's AI is busy, so trying again in ${seconds} seconds… Or do it with Gemini below.`;
@@ -844,8 +844,9 @@ async function startClipImport() {
     if (!isCurrent()) {
       return;
     }
-    pendingClip = clipSceneFromImport(result, request, importFrom, importTo);
-    message.textContent = "";
+    // The scene covers only the parts that worked, so Play scene stops there too.
+    pendingClip = clipSceneFromImport(result, { ...request, start: result.start, end: result.end }, importFrom, importTo);
+    message.textContent = result.failedParts.length > 0 ? missingPartsMessage(result.failedParts) : "";
     setGeminiRouteShown(false);
     renderClipPreview(pendingClip);
   } catch (error) {

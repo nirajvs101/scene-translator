@@ -2,10 +2,14 @@
 // the grader server (which asks Gemini) for the clip's dialogue in chunks,
 // turns those into a scene, and plays one chunk at a time in the video.
 
-const MAX_CLIP_SECONDS = 300;
-// A clip keeps at most this many chunks, the same as the grader server keeps,
-// so a pasted Gemini reply can't make a scene of thousands of lines.
-const MAX_CLIP_CHUNKS = 150;
+// A clip is at most 10 minutes. The grader server watches at most 5 minutes
+// at a time (to stay within the free quota), so longer clips are imported in
+// parts and joined.
+const MAX_CLIP_SECONDS = 600;
+const CLIP_PART_SECONDS = 300;
+// A clip keeps at most this many chunks (the server keeps 150 per part), so
+// a pasted Gemini reply can't make a scene of thousands of lines.
+const MAX_CLIP_CHUNKS = 300;
 // Gemini watches the clip before answering, which can take a minute or two.
 const CLIP_IMPORT_WAIT_MS = 240000;
 // A moment of extra video around each chunk, so no word is cut off.
@@ -67,7 +71,7 @@ function clipImportRequest(linkText, startText, endText, sourceLanguage, targetL
     throw new Error("Enter where the scene starts and ends, like 1:00 and 3:00, with the end after the start.");
   }
   if (end - start > MAX_CLIP_SECONDS) {
-    throw new Error(`That's ${formatClipTime(end - start)} long. Pick a part of at most 5 minutes.`);
+    throw new Error(`That's ${formatClipTime(end - start)} long. Pick a part of at most 10 minutes.`);
   }
   const source = LANGUAGES[sourceLanguage];
   return {
@@ -112,6 +116,63 @@ async function importClipWithRetries(request, onWait = () => {}, isCancelled = (
     }
   }
   throw new Error("unreachable");
+}
+
+// The parts the server watches, in order: 5 minutes each, the last one shorter.
+function clipParts({ start, end }) {
+  const parts = [];
+  for (let from = start; from < end; from += CLIP_PART_SECONDS) {
+    parts.push({ start: from, end: Math.min(end, from + CLIP_PART_SECONDS) });
+  }
+  return parts;
+}
+
+// Imports a clip of any length up to 10 minutes, one part at a time (each
+// with the busy retries), and joins the parts. Each part is told the speaker
+// labels found so far, so the same person keeps one name. If a part fails,
+// the others are kept and it's listed in failedParts; if every part fails,
+// the first part's error is thrown, as for a short clip. Resolves to
+// { title, chunks, failedParts, start, end }, where start and end are what
+// the parts that worked cover.
+async function importLongClip(request, onWait = () => {}, isCancelled = () => false) {
+  const parts = clipParts(request);
+  const chunks = [];
+  const failedParts = [];
+  const covered = [];
+  let title = "";
+  let firstError = null;
+  for (const part of parts) {
+    const speakers = [...new Set(chunks.map((chunk) => chunk.speaker))].slice(0, MAX_KNOWN_SPEAKERS);
+    try {
+      const result = await importClipWithRetries(
+        { ...request, start: part.start, end: part.end, ...(speakers.length > 0 && { speakers }) },
+        onWait,
+        isCancelled,
+      );
+      title = title || result.title;
+      chunks.push(...result.chunks);
+      covered.push(part);
+    } catch (error) {
+      if (isCancelled()) {
+        throw error;
+      }
+      firstError = firstError || error;
+      failedParts.push(part);
+    }
+  }
+  if (covered.length === 0) {
+    throw firstError;
+  }
+  return { title, chunks, failedParts, start: covered[0].start, end: covered[covered.length - 1].end };
+}
+
+// The most speaker labels a part is told about (the server accepts this many).
+const MAX_KNOWN_SPEAKERS = 12;
+
+// What to say when a part of a long clip couldn't be imported.
+function missingPartsMessage(failedParts) {
+  const ranges = failedParts.map((part) => `${formatClipTime(part.start)}–${formatClipTime(part.end)}`).join(" and ");
+  return `⚠️ The part from ${ranges} couldn't be imported (Google's AI may have been busy), so this scene has the rest of the clip. Import that part on its own later to practice it too.`;
 }
 
 // Asks the grader server to watch the clip once; resolves to its { title,

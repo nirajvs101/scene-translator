@@ -29,8 +29,9 @@ function aiGradingAvailable() {
   return Boolean(aiGraderSettings.url);
 }
 
-// Every accepted answer, including romanized ones (so Manglish answers count).
-function gradeRequestFor(line, answer, fromLanguage, toLanguage) {
+// Every accepted answer, including romanized ones (so Manglish answers count),
+// and the line's context (practice.js's lineContext) when there is one.
+function gradeRequestFor(line, answer, fromLanguage, toLanguage, context = null) {
   const { altScript } = LANGUAGES[toLanguage];
   const references = [...line.text[toLanguage], ...(altScript && line.text[altScript] ? line.text[altScript] : [])]
     .filter((reference) => reference.length <= AI_MAX_TEXT_LENGTH)
@@ -45,7 +46,14 @@ function gradeRequestFor(line, answer, fromLanguage, toLanguage) {
     targetLanguage: LANGUAGES[toLanguage].name,
     references,
     answer,
+    ...(context && { context: shortContext(context) }),
   };
+}
+
+// Context lines too long for the server are left out rather than cut off.
+function shortContext({ speaker = "", before = "", after = "" }) {
+  const fits = (text) => (text.length <= AI_MAX_TEXT_LENGTH ? text : "");
+  return { speaker: fits(speaker), before: fits(before), after: fits(after) };
 }
 
 // The grader server turns away an address that sends too many requests in
