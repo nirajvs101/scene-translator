@@ -1,0 +1,30 @@
+# Settings for Scene Translator's grader, deployed with `npm run deploy` in
+# this folder. The Gemini key is a Cloudflare secret (GEMINI_API_KEY), never
+# in this file.
+name = "scene-grader"
+main = "worker.js"
+compatibility_date = "2026-11-10"
+# Keeps the scene-grader.niraj-vs.workers.dev address the app calls.
+workers_dev = true
+# No extra per-version addresses: the app only calls the one above.
+preview_urls = false
+
+# Each internet address's request counter (RequestCounter in worker.js),
+# which enforces the per-minute allowances.
+[[durable_objects.bindings]]
+name = "REQUEST_COUNTER"
+class_name = "RequestCounter"
+
+# Everything saved under one sync code (SyncStore in worker.js), so a
+# learner's phone and laptop share progress, stars, and scenes.
+[[durable_objects.bindings]]
+name = "SYNC_STORE"
+class_name = "SyncStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RequestCounter"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["SyncStore"]

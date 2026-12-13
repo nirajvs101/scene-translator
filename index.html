@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scene Translator</title>
+    <meta name="description" content="Practice a language with real dialogue: translate each line of a scene or YouTube clip and see how close you get." />
+    <meta name="theme-color" content="#185fa5" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Scene Translator" />
+    <meta property="og:description" content="Translate real dialogue line by line and see how close you get." />
+    <meta property="og:url" content="https://nirajvs101.github.io/scene-translator/" />
+    <meta property="og:image" content="https://nirajvs101.github.io/scene-translator/preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="settings.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <h1>Scene Translator</h1>
+        <nav class="page-switch" aria-label="Pages">
+          <button type="button" data-page="practice" class="current" aria-pressed="true"><span aria-hidden="true">📝</span>Practice</button>
+          <button type="button" data-page="progress" aria-pressed="false"><span aria-hidden="true">📈</span>Progress</button>
+        </nav>
+        <div class="top-bar-actions">
+          <button type="button" id="sync-open" class="sync-open" aria-haspopup="dialog">🔗 Sync</button>
+          <button type="button" id="settings-open" class="settings-open" aria-haspopup="dialog" aria-label="Settings" title="Settings">⚙️</button>
+        </div>
+      </div>
+      <button type="button" id="jump-to-scene" class="jump-to-scene" aria-label="Jump to the scene" title="Jump to the scene (drag to move this button)" hidden>⬇ Scene</button>
+    </header>
+
+    <dialog id="settings-dialog" class="app-dialog" aria-labelledby="settings-title">
+      <h2 id="settings-title">⚙️ Settings</h2>
+      <form id="display-settings" class="display-settings">
+        <fieldset class="option-group">
+          <legend>Appearance</legend>
+          <div class="option-pills">
+            <label class="option-pill"><input type="radio" name="theme" value="auto" /><span>Auto</span></label>
+            <label class="option-pill"><input type="radio" name="theme" value="light" /><span>☀️ Light</span></label>
+            <label class="option-pill"><input type="radio" name="theme" value="dark" /><span>🌙 Dark</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="option-group">
+          <legend>Text size</legend>
+          <div class="option-pills text-size-pills">
+            <label class="option-pill"><input type="radio" name="textSize" value="small" /><span class="size-small">A</span></label>
+            <label class="option-pill"><input type="radio" name="textSize" value="normal" /><span class="size-normal">A</span></label>
+            <label class="option-pill"><input type="radio" name="textSize" value="large" /><span class="size-large">A</span></label>
+            <label class="option-pill"><input type="radio" name="textSize" value="larger" /><span class="size-larger">A</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="option-group">
+          <legend>High contrast</legend>
+          <div class="option-pills">
+            <label class="option-pill"><input type="radio" name="contrast" value="auto" /><span>Auto</span></label>
+            <label class="option-pill"><input type="radio" name="contrast" value="off" /><span>Off</span></label>
+            <label class="option-pill"><input type="radio" name="contrast" value="on" /><span>On</span></label>
+          </div>
+        </fieldset>
+        <label class="settings-check"><input type="checkbox" name="background" /> Show the "hello" background</label>
+      </form>
+      <button type="button" id="tour-again" class="tour-again">👋 Show the welcome tour again</button>
+      <p class="settings-hint">Auto follows your device's own settings.</p>
+      <h3 id="shortcuts-title" class="shortcuts-title">⌨️ Keyboard shortcuts</h3>
+      <p class="settings-hint">Enter checks your answer. The keys below work outside the answer box (press Esc to leave it).</p>
+      <ul id="shortcut-list" class="shortcut-list"></ul>
+      <button type="button" id="settings-close" class="sync-close">Close</button>
+    </dialog>
+
+    <dialog id="sync-dialog" class="app-dialog" aria-labelledby="sync-title">
+      <h2 id="sync-title">🔗 Sync your devices</h2>
+      <div id="sync-off">
+        <button type="button" id="sync-start" class="primary">Start sync</button>
+        <form id="sync-join-form" class="sync-join">
+          <label class="sync-step" for="sync-code-input">Enter sync code</label>
+          <div class="sync-join-row">
+            <input type="text" id="sync-code-input" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="river-tiger-lamp-427" />
+            <button type="submit" id="sync-join" class="primary">Connect</button>
+          </div>
+        </form>
+      </div>
+      <div id="sync-on" hidden>
+        <p class="sync-step">Your sync code</p>
+        <p id="sync-code-shown" class="sync-code"></p>
+        <button type="button" id="sync-stop">Stop syncing on this device</button>
+      </div>
+      <p class="sync-note">🔒 Share your code only with your own devices.</p>
+      <p id="sync-status" class="sync-status" role="status"></p>
+      <button type="button" id="sync-close" class="sync-close">Close</button>
+    </dialog>
+
+    <main id="practice-page">
+      <p class="tagline">Jump into a conversation, translate each line, and see how close you get.</p>
+      <p id="streak" class="streak" role="status"></p>
+      <button type="button" id="review-button" class="review-button" hidden></button>
+      <section class="word-of-the-day" aria-labelledby="word-of-the-day-title">
+        <h2 id="word-of-the-day-title">📅 Word of the day</h2>
+        <p class="daily-word-line">
+          <bdi id="daily-word" class="daily-word"></bdi>
+          <span id="daily-word-romanized" class="daily-word-romanized"></span>
+          <button type="button" id="daily-word-speak" class="speak" title="Hear the word of the day" aria-label="Hear the word of the day">🔊</button>
+        </p>
+        <p class="daily-word-means">means <bdi id="daily-word-meaning" class="daily-word-meaning"></bdi></p>
+        <p id="daily-word-status" class="daily-word-status" aria-live="polite"></p>
+      </section>
+      <section class="scene-info">
+        <div class="language-choice card">
+          <h2 class="language-choice-title">Select your languages</h2>
+          <div class="direction">
+            <div id="from-picker"></div>
+            <button type="button" id="swap-button" aria-label="Swap languages" title="Swap languages">⇄</button>
+            <div id="to-picker"></div>
+          </div>
+        </div>
+        <div class="scene-choice card">
+          <span id="scene-picker-label" class="scene-picker-label">Pick a scene</span>
+          <input
+            type="search"
+            id="scene-search"
+            class="scene-search"
+            aria-label="Search scenes"
+            placeholder="Search scenes: formal, health…"
+          />
+          <div id="scene-picker" class="scene-picker" role="group" aria-labelledby="scene-picker-label"></div>
+          <p id="scene-search-message" class="scene-search-message" aria-live="polite"></p>
+          <div id="remove-confirm" class="remove-confirm" hidden>
+            <p id="remove-confirm-message"></p>
+            <button type="button" id="remove-yes" class="danger">Yes, delete it</button>
+            <button type="button" id="remove-no">Keep it</button>
+          </div>
+          <button type="button" id="custom-open" class="custom-open" aria-expanded="false" aria-controls="custom-panel">
+            ＋ Make your own scene
+          </button>
+          <div id="custom-panel" class="custom-panel" hidden>
+            <label class="custom-step" for="custom-description">1. What's the conversation about?</label>
+            <textarea
+              id="custom-description"
+              rows="2"
+              maxlength="300"
+              placeholder="Calling my landlord about a broken heater"
+            ></textarea>
+            <p id="custom-languages" class="custom-hint"></p>
+            <p class="custom-step">2. Make it yours (optional)</p>
+            <fieldset class="option-group">
+              <legend>Grammar to practice (pick any)</legend>
+              <div class="option-pills">
+                <label class="option-pill"><input type="checkbox" name="scene-grammar" value="past tense" /><span>Past tense</span></label>
+                <label class="option-pill"><input type="checkbox" name="scene-grammar" value="future tense" /><span>Future tense</span></label>
+                <label class="option-pill"><input type="checkbox" name="scene-grammar" value="conditional sentences" /><span>Conditional (if I…)</span></label>
+                <label class="option-pill"><input type="checkbox" name="scene-grammar" value="commands" /><span>Commands</span></label>
+                <label class="option-pill"><input type="checkbox" name="scene-grammar" value="questions" /><span>Questions</span></label>
+                <label class="option-pill"><input type="checkbox" name="scene-grammar" value="compound sentences" /><span>Compound sentences</span></label>
+              </div>
+              <input type="text" id="custom-grammar-other" class="custom-grammar-other" maxlength="100" aria-label="Other grammar to practice" placeholder="Anything else? Subjunctive…" />
+            </fieldset>
+            <fieldset class="option-group">
+              <legend>Length</legend>
+              <div class="option-pills">
+                <label class="option-pill"><input type="radio" name="scene-length" value="6" /><span>Short (about 6 lines)</span></label>
+                <label class="option-pill"><input type="radio" name="scene-length" value="10" checked /><span>Medium (about 10)</span></label>
+                <label class="option-pill"><input type="radio" name="scene-length" value="20" /><span>Long (about 20)</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="option-group">
+              <legend>Your level</legend>
+              <div class="option-pills">
+                <label class="option-pill"><input type="radio" name="scene-level" value="beginner" /><span>Beginner</span></label>
+                <label class="option-pill"><input type="radio" name="scene-level" value="intermediate" checked /><span>Intermediate</span></label>
+                <label class="option-pill"><input type="radio" name="scene-level" value="advanced" /><span>Advanced</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="option-group">
+              <legend>Tone</legend>
+              <div class="option-pills">
+                <label class="option-pill"><input type="radio" name="scene-tone" value="any" checked /><span>Whatever fits</span></label>
+                <label class="option-pill"><input type="radio" name="scene-tone" value="casual" /><span>Casual</span></label>
+                <label class="option-pill"><input type="radio" name="scene-tone" value="formal" /><span>Formal</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="option-group">
+              <legend>Speakers</legend>
+              <div class="option-pills">
+                <label class="option-pill"><input type="radio" name="scene-speakers" value="2" checked /><span>2</span></label>
+                <label class="option-pill"><input type="radio" name="scene-speakers" value="3" /><span>3</span></label>
+                <label class="option-pill"><input type="radio" name="scene-speakers" value="4" /><span>4</span></label>
+              </div>
+            </fieldset>
+            <p class="custom-step">3. Ask an AI to write it</p>
+            <div id="custom-ai-buttons" class="custom-ai-buttons"></div>
+            <p id="custom-ai-message" class="custom-hint" aria-live="polite"></p>
+            <textarea id="custom-prompt" rows="5" readonly aria-label="Request to copy into an AI" hidden></textarea>
+            <label class="custom-step" for="custom-reply">4. Copy the AI's whole reply and paste it here</label>
+            <textarea id="custom-reply" rows="2" placeholder="Paste here. You'll get a preview before anything is added."></textarea>
+            <p id="custom-reply-message" class="custom-error" role="alert"></p>
+            <p id="custom-cancel-message" class="custom-hint" aria-live="polite"></p>
+            <div id="custom-preview" class="custom-preview" hidden>
+              <p class="custom-step">5. Is this the scene you wanted?</p>
+              <p id="custom-preview-title" class="custom-preview-title"></p>
+              <p id="custom-preview-summary" class="custom-hint"></p>
+              <ul id="custom-preview-lines" class="custom-preview-lines"></ul>
+              <div class="custom-preview-actions">
+                <button type="button" id="custom-confirm" class="primary">Add this scene</button>
+                <button type="button" id="custom-cancel">Not this one</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="clip-open" class="custom-open" aria-expanded="false" aria-controls="clip-panel">
+            ▶ Import from YouTube
+          </button>
+          <div id="clip-panel" class="custom-panel" hidden>
+            <label class="custom-step" for="clip-link">1. Paste a YouTube link</label>
+            <input type="url" id="clip-link" class="clip-link" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" />
+            <p class="custom-step">2. Which part? (up to 10 minutes)</p>
+            <div class="clip-times">
+              <label>From <input type="text" id="clip-start" inputmode="numeric" placeholder="1:00" autocomplete="off" /></label>
+              <label>To <input type="text" id="clip-end" inputmode="numeric" placeholder="3:00" autocomplete="off" /></label>
+            </div>
+            <p id="clip-languages" class="custom-hint"></p>
+            <button type="button" id="clip-import" class="primary">Import clip</button>
+            <p id="clip-message" class="custom-hint" role="status"></p>
+            <div id="clip-gemini" class="clip-gemini" hidden>
+              <p class="custom-step">Or do it with Gemini instead (free, about 30 seconds)</p>
+              <ol class="clip-gemini-steps">
+                <li><button type="button" id="clip-gemini-open">📋 Copy the request &amp; open Gemini</button></li>
+                <li>In Gemini, paste the request (Cmd+V or Ctrl+V) and send it. It watches the video.</li>
+                <li>
+                  <label for="clip-gemini-reply">Copy Gemini's whole reply and paste it here:</label>
+                  <textarea id="clip-gemini-reply" rows="2" placeholder="Paste Gemini's reply here. You'll get a preview before anything is added."></textarea>
+                </li>
+              </ol>
+              <textarea id="clip-gemini-prompt" rows="5" readonly aria-label="Request to copy into Gemini" hidden></textarea>
+              <p id="clip-gemini-message" class="custom-error" role="alert"></p>
+            </div>
+            <div id="clip-preview" class="custom-preview" hidden>
+              <p class="custom-step">3. Is this the scene you wanted?</p>
+              <p id="clip-preview-title" class="custom-preview-title"></p>
+              <p id="clip-preview-summary" class="custom-hint"></p>
+              <div class="custom-preview-actions">
+                <button type="button" id="clip-confirm" class="primary">Add this scene</button>
+                <button type="button" id="clip-cancel">Not this one</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <p id="scene-notice" class="scene-notice" aria-live="polite"></p>
+          <h2 id="scene-title"></h2>
+          <p id="scene-description"></p>
+          <ul id="speaker-legend" class="legend"></ul>
+          <div class="listen-bar">
+            <button type="button" id="play-scene" class="primary" aria-pressed="false">▶ Play scene</button>
+            <button type="button" id="listen-settings-button" aria-expanded="false" aria-controls="listen-settings">⚙️ Listening settings</button>
+          </div>
+          <div id="listen-settings" class="listen-settings" hidden>
+            <fieldset class="option-group speed-group">
+              <legend>Reading speed</legend>
+              <div id="speed-pills" class="option-pills speed-bar"></div>
+            </fieldset>
+            <label class="setting-row">
+              <span class="setting-icon" aria-hidden="true">🗣️</span>
+              <span id="play-translations-label" class="setting-text">Read the translation after each line</span>
+              <input type="checkbox" role="switch" id="play-translations" class="switch" />
+            </label>
+            <label class="setting-row">
+              <span class="setting-icon" aria-hidden="true">🔔</span>
+              <span class="setting-text">Sound effects<small>A chime for 5 stars or a new best</small></span>
+              <input type="checkbox" role="switch" id="sound-effects" class="switch" checked />
+            </label>
+          </div>
+          <p id="play-status" class="play-status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="practice" aria-label="Translate the scene">
+        <div id="clip-video" class="clip-video" hidden>
+          <div class="clip-frame"><div id="clip-player"></div></div>
+          <p id="clip-video-message" class="clip-video-message" role="status"></p>
+        </div>
+        <div class="progress-row">
+          <span id="progress-label" class="progress-label"></span>
+          <div class="progress-actions">
+            <button type="button" id="skip-all-button">Skip to results</button>
+            <button type="button" id="reset-button">Start over</button>
+          </div>
+        </div>
+        <div id="skip-all-confirm" class="skip-all-confirm" hidden>
+          <p id="skip-all-message"></p>
+          <button type="button" id="skip-all-yes" class="primary">Yes, skip to results</button>
+          <button type="button" id="skip-all-no">Keep going</button>
+        </div>
+        <div id="progress-bar" class="progress-bar" role="progressbar" aria-label="Lines finished" aria-valuemin="0">
+          <span id="progress-fill"></span>
+        </div>
+        <ol id="dialogue" class="dialogue thread"></ol>
+      </section>
+
+      <section id="results" class="results" aria-labelledby="results-title" hidden>
+        <div class="card results-hero">
+          <h2 id="results-title" class="visually-hidden">Your results</h2>
+          <p id="result-celebration" class="result-celebration" hidden></p>
+          <div id="result-stars" class="stars" role="img"></div>
+          <p id="result-average" class="result-average"></p>
+          <p id="result-best" class="result-best"></p>
+          <p id="result-hint-note" class="hint-note" hidden></p>
+          <p id="star-rule" class="star-rule">★★★★★ 90%+ with at most 1 hint · ★★★★ 75%+ · ★★★ 60%+ · ★★ 40%+ · ★ finished. Skipped lines count as 0%.</p>
+          <ol id="practice-lines" class="practice-lines" aria-label="Each line, before and after" hidden></ol>
+          <div class="practice-actions">
+            <button type="button" id="practice-weak" class="primary" hidden></button>
+            <button type="button" id="back-to-scene" hidden>↩ Back to the whole scene</button>
+          </div>
+        </div>
+        <div class="stats">
+          <div><b id="stat-checked"></b>checked</div>
+          <div><b id="stat-retried"></b>needed a retry</div>
+          <div><b id="stat-skipped"></b>skipped</div>
+        </div>
+        <div id="study-section" class="card study-section">
+          <h3>What to study next</h3>
+          <button type="button" id="study-button">🤖 What should I study?</button>
+          <p id="study-status" class="study-status" aria-live="polite"></p>
+          <p id="study-overall" class="study-overall" hidden></p>
+          <ol id="study-points" class="study-points"></ol>
+        </div>
+        <div id="weak-section" class="card weak-section">
+          <h3>Worth another look</h3>
+          <ul id="weak-lines" class="weak-lines"></ul>
+        </div>
+        <details class="card review">
+          <summary id="review-summary"></summary>
+          <p id="review-status" class="mic-status" aria-live="polite"></p>
+          <ol id="review-lines" class="review-lines"></ol>
+        </details>
+        <div class="actions">
+          <button type="button" id="play-again" class="primary">Play again</button>
+          <button type="button" id="pick-another">Pick another scene</button>
+        </div>
+      </section>
+    </main>
+
+    <main id="progress-page" class="history-page" hidden>
+      <h2 class="history-title">📈 Your progress</h2>
+      <div id="history-empty" class="card history-empty" hidden>
+        <p>Nothing here yet. Check a line in any scene and your progress starts showing up here, finished or not.</p>
+        <button type="button" class="primary" data-page="practice">📝 Start practicing</button>
+      </div>
+      <div id="history-content">
+        <ul id="history-totals" class="history-totals" aria-label="Totals"></ul>
+        <section class="card" aria-labelledby="history-weeks-title">
+          <h3 id="history-weeks-title">Average score by week</h3>
+          <p class="history-note">The lines you checked each week, over the last 8 weeks.</p>
+          <ol id="history-weeks" class="history-weeks"></ol>
+        </section>
+        <section id="history-words-section" class="card" aria-labelledby="history-words-title">
+          <h3 id="history-words-title">Words you keep missing</h3>
+          <p class="history-note"><span id="history-words-pair"></span>. A word leaves the list once you get it right twice.</p>
+          <p id="history-words-empty" class="history-note" hidden>No missed words yet. As you check lines, the words you leave out show up here.</p>
+          <ul id="history-words" class="history-list"></ul>
+          <button type="button" id="practice-words" class="primary practice-words"></button>
+        </section>
+        <section id="history-pairs-section" class="card" aria-labelledby="history-pairs-title">
+          <h3 id="history-pairs-title">By language pair</h3>
+          <ul id="history-pairs" class="history-list"></ul>
+        </section>
+        <section class="card" aria-labelledby="history-scenes-title">
+          <h3 id="history-scenes-title">Scenes</h3>
+          <p class="history-note">Most recent first. Each score is one time through the scene.</p>
+          <ul id="history-scenes" class="history-list"></ul>
+        </section>
+      </div>
+    </main>
+
+    <script src="scene.js"></script>
+    <script src="doctor-scene.js"></script>
+    <script src="directions-scene.js"></script>
+    <script src="train-scene.js"></script>
+    <script src="character-names.js"></script>
+    <script src="scoring.js"></script>
+    <script src="punctuation.js"></script>
+    <script src="language-picker.js"></script>
+    <script src="scene-search.js"></script>
+    <script src="custom-scene.js"></script>
+    <script src="clip-scene.js"></script>
+    <script src="ai-voices.js"></script>
+    <script src="speak.js"></script>
+    <script src="ai-grader.js"></script>
+    <script src="greeting-wall.js"></script>
+    <script src="word-of-the-day.js"></script>
+    <script src="streak.js"></script>
+    <script src="celebrate.js"></script>
+    <script src="practice.js"></script>
+    <script src="progress.js"></script>
+    <script src="review.js"></script>
+    <script src="missed-words.js"></script>
+    <script src="sync-merge.js"></script>
+    <script src="sync.js"></script>
+    <script src="shortcuts.js"></script>
+    <script src="tour.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

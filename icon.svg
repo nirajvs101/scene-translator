@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Scene Translator's icon: two speech bubbles, one line said and one translated. -->
+  <rect width="512" height="512" rx="112" fill="#185fa5"/>
+  <path d="M104 132h200a36 36 0 0 1 36 36v104a36 36 0 0 1-36 36H190l-52 44v-44h-34a36 36 0 0 1-36-36V168a36 36 0 0 1 36-36z" fill="#ffffff"/>
+  <rect x="112" y="184" width="168" height="22" rx="11" fill="#185fa5"/>
+  <rect x="112" y="232" width="112" height="22" rx="11" fill="#185fa5"/>
+  <path d="M408 236H244a36 36 0 0 0-36 36v84a36 36 0 0 0 36 36h102l46 40v-40h16a36 36 0 0 0 36-36v-84a36 36 0 0 0-36-36z" fill="#f2c440" stroke="#185fa5" stroke-width="14"/>
+  <rect x="252" y="286" width="144" height="20" rx="10" fill="#0c447c"/>
+  <rect x="252" y="328" width="96" height="20" rx="10" fill="#0c447c"/>
+</svg>

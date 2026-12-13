@@ -1,0 +1,11 @@
+{
+  "name": "scene-grader",
+  "private": true,
+  "description": "Scene Translator's AI grader, a Cloudflare Worker",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.1"
+  }
+}
